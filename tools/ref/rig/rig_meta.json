@@ -4,27 +4,27 @@
    150,
    330
   ],
-  "area": 34352
+  "area": 34104
  },
  "leg_far": {
   "pivot": [
    131,
    336
   ],
-  "area": 4923
+  "area": 4851
  },
  "leg_near": {
   "pivot": [
    166,
    336
   ],
-  "area": 5121
+  "area": 5049
  },
  "foot_near": {
   "pivot": [
    225,
    424
   ],
-  "area": 1549
+  "area": 1477
  }
 }

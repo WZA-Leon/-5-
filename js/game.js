@@ -75,7 +75,9 @@
      画面高度恒等于 WU 个「世界单位」，屏幕尺寸变化只改变可见宽度，
      因此竖屏 / 横屏 / 超宽屏的构图比例保持一致。                        */
   const WU = 360;
-  const WORLD_W = 2200;
+  const CORRIDOR_W = 2600;
+  const CLASSROOM_W = 1200;
+  let WORLD_W = CORRIDOR_W;
   const CEIL_Y = 30;
   const FLOOR_Y = 252;
   const HERO_H = 104;
@@ -108,6 +110,10 @@
   const pad = document.getElementById('pad');
   const btnSound = document.getElementById('btn-sound');
   const btnFull = document.getElementById('btn-fullscreen');
+  const elAction = document.getElementById('action');
+  const elActionLabel = document.getElementById('action-label');
+  const mapRows = [...document.querySelectorAll('.map__row')];
+  const mapRooms = [...document.querySelectorAll('.map__room')];
 
   /* -------------------------------------------------------------- 调色板 ---
      沿教室长度做「午后 → 黄昏 → 日落」的连续过渡：越往右走，光线越暖。 */
@@ -181,52 +187,113 @@
     return pal;
   }
 
-  /* ------------------------------------------------------- 教室陈设布局 --- */
+  /* ------------------------------------------------------- 校园地图数据 --- */
   const BAY = 260;
-  const BAY_TYPES = ['window', 'window', 'board', 'window', 'bulletin', 'door', 'window', 'cabinet'];
-  const ZONE_LABEL = {
-    window: '窗边',
-    board: '黑板前',
-    bulletin: '布告栏',
-    door: '后门边',
-    cabinet: '储物柜',
+  const CORRIDOR_DOOR_X = [520, 1180, 1780];
+  const STAIR_X = 2390;
+  const SWITCH_X = 300;
+  const HYDRANT_X = 2060;
+
+  const FLOOR_ROOMS = { 1: [1, 2, 3], 2: [4, 5, 6] };
+  const ROOM_INFO = {
+    1: {
+      name: '1班', subject: '语文',
+      lines: ['1班 · 语文', '今天也要记得带伞'],
+    },
+    2: {
+      name: '2班', subject: '数学',
+      lines: ['2班 · 数学', '口算练习 第 12 页'],
+    },
+    3: {
+      name: '3班', subject: '英语',
+      lines: ['3班 · 英语', '单词听写：apple'],
+    },
+    4: {
+      name: '4班', subject: '科学',
+      lines: ['4班 · 科学', '观察窗台上的小蜗牛'],
+    },
+    5: {
+      name: '5班', subject: '美术',
+      lines: ['5班 · 美术', '画一画你眼中的秋天'],
+    },
+    6: {
+      name: '6班', subject: '音乐',
+      lines: ['6班 · 音乐', '练习《小星星》'],
+    },
   };
 
-  const features = [];
-  (function layout() {
-    const startBay = -3;
-    const endBay = Math.ceil(WORLD_W / BAY) + 3;
-    for (let i = startBay; i < endBay; i++) {
-      const idx = ((i % BAY_TYPES.length) + BAY_TYPES.length) % BAY_TYPES.length;
-      features.push({ type: BAY_TYPES[idx], x: i * BAY + BAY / 2, bay: i });
-    }
-  })();
+  let features = [];
+  let backDesks = [];
+  let foreDesks = [];
+  let interactables = [];
 
-  /* ---------------------------------------------------------- 课桌数据 --- */
-  const backDesks = [];
-  const foreDesks = [];
-  (function makeDesks() {
-    const rnd = mulberry32(20240521);
-    for (let x = -240; x < WORLD_W + 460; x += 148) {
+  function rebuildCorridor(floor) {
+    WORLD_W = CORRIDOR_W;
+    features = [];
+    backDesks = [];
+    foreDesks = [];
+
+    const rooms = FLOOR_ROOMS[floor];
+    rooms.forEach((room, i) => {
+      features.push({
+        type: 'door', x: CORRIDOR_DOOR_X[i], room, floor,
+        label: `${room}班`, bay: i,
+      });
+    });
+
+    features.push({ type: 'window', x: 850, bay: 0 });
+    features.push({ type: 'bulletin', x: 1020, bay: 1 });
+    features.push({ type: 'window', x: 1510, bay: 2 });
+    features.push({ type: 'switch', x: SWITCH_X, floor, bay: 3 });
+    features.push({ type: 'hydrant', x: HYDRANT_X, floor, bay: 4 });
+    features.push({ type: 'stairs', x: STAIR_X, floor, bay: 5 });
+
+    interactables = [
+      ...rooms.map((room, i) => ({
+        kind: 'door', x: CORRIDOR_DOOR_X[i], room, radius: 72,
+      })),
+      { kind: 'switch', x: SWITCH_X, radius: 58 },
+      { kind: 'hydrant', x: HYDRANT_X, radius: 70 },
+      {
+        kind: 'stairs', x: STAIR_X, radius: 96,
+        toFloor: floor === 1 ? 2 : 1,
+      },
+    ];
+  }
+
+  function rebuildClassroom(room) {
+    WORLD_W = CLASSROOM_W;
+    features = [
+      { type: 'door', x: 82, label: '走廊', exit: true, bay: 0 },
+      { type: 'window', x: 300, bay: 0 },
+      { type: 'board', x: 600, lines: ROOM_INFO[room].lines, bay: room },
+      { type: 'window', x: 880, bay: 1 },
+      { type: 'cabinet', x: 1090, bay: 2 },
+    ];
+    interactables = [{ kind: 'exit', x: 82, radius: 78 }];
+
+    const rnd = mulberry32(9000 + room * 131);
+    backDesks = [];
+    for (let i = 0; i < 6; i++) {
       backDesks.push({
-        x,
-        y: FLOOR_Y + 26 + (rnd() * 7 - 3.5),
-        s: 0.9 + rnd() * 0.12,
-        chair: rnd() > 0.22,
+        x: 180 + i * 150,
+        y: FLOOR_Y + 26 + (rnd() * 5 - 2.5),
+        s: 0.8 + rnd() * 0.05,
+        chair: true,
         clutter: rnd(),
       });
     }
-    const rnd2 = mulberry32(777001);
-    for (let x = -240; x < WORLD_W + 520; x += 208) {
+    foreDesks = [];
+    for (let i = 0; i < 5; i++) {
       foreDesks.push({
-        x,
-        y: FLOOR_Y + 146 + rnd2() * 10,
-        s: 1.48 + rnd2() * 0.1,
+        x: 225 + i * 205,
+        y: FLOOR_Y + 146 + rnd() * 7,
+        s: 1.28 + rnd() * 0.07,
         chair: false,
-        clutter: rnd2(),
+        clutter: rnd(),
       });
     }
-  })();
+  }
 
   /* ------------------------------------------------------------- 精灵表 ---
      优先加载体积更小的 hero.webp，失败时自动回退到 hero.png。 */
@@ -261,10 +328,13 @@
 
   /* --------------------------------------------------------------- 状态 --- */
   const state = {
-    // 出生在走廊右端，面朝左（走廊向前延伸的方向）
-    heroX: WORLD_W - 200,
+    // 出生在一楼走廊左侧，面朝教室门方向
+    scene: 'corridor',
+    floor: 1,
+    room: null,
+    heroX: 220,
     vx: 0,
-    dir: -1,
+    dir: 1,
     frame: IDLE_FRAME,
     frameTimer: 0, // 累积的「步数」，满 1 前进一帧
     moving: false,
@@ -275,6 +345,14 @@
     progress: 0,
     time: 0,
     dust: [],
+    lights: { 1: true, 2: true },
+    hydrants: { 1: false, 2: false },
+    spray: [],
+    sprayTimer: 0,
+    action: null,
+    actionKey: '',
+    fade: 0,
+    corridorReturn: { x: 220, floor: 1 },
   };
 
   const view = { w: 800, h: 450, s: 1.25, visW: 640, dpr: 1 };
@@ -381,12 +459,13 @@
     ctx.fillRect(-500, CEIL_Y, WORLD_W + 1500, 24);
 
     // 吊灯对齐开间，间隔两个开间一盏
+    const lit = !(state.scene === 'corridor' && !state.lights[state.floor]);
     for (let i = -2; i * BAY * 2 < WORLD_W + BAY * 2; i++) {
       const x = i * BAY * 2;
       const y = CEIL_Y - 18;
       fillRound(x - 66, y - 2, 132, 20, 4, mix(ceilTop, '#000000', 0.18));
-      fillRound(x - 57, y + 4, 114, 10, 3, '#fffdf0');
-      if (pal.lampA > 0.02) {
+      fillRound(x - 57, y + 4, 114, 10, 3, lit ? '#fffdf0' : '#8f8b80');
+      if (lit && pal.lampA > 0.02) {
         const glow = ctx.createRadialGradient(x, y + 12, 4, x, y + 12, 180);
         glow.addColorStop(0, rgba('#ffe9b8', 0.62 * pal.lampA));
         glow.addColorStop(1, rgba('#ffe9b8', 0));
@@ -559,6 +638,7 @@
     const x = f.x - w / 2;
     const y = FLOOR_Y - 40 - h;
     const idx = ((f.bay % BOARD_TEXTS.length) + BOARD_TEXTS.length) % BOARD_TEXTS.length;
+    const lines = f.lines || BOARD_TEXTS[idx];
 
     fillRound(x - 11, y - 11, w + 22, h + 22, 7, mix(pal.frame, '#000000', 0.06));
     fillRound(x - 5, y - 5, w + 10, h + 10, 4, pal.boardDark);
@@ -581,7 +661,6 @@
     ctx.save();
     ctx.textBaseline = 'top';
     ctx.fillStyle = rgba(pal.chalk, 0.92);
-    const lines = BOARD_TEXTS[idx];
     ctx.font = '700 15px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
     ctx.fillText(lines[0], x + 16, y + 16);
     ctx.font = '500 12px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
@@ -692,16 +771,17 @@
     ctx.font = '700 9px "PingFang SC", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('三班', x + w - 19, y + 80);
+    ctx.fillText(f.label || '教室', x + w - 19, y + 80);
     ctx.textAlign = 'left';
 
-    // 门边墙上的灭火器
-    const ex = x - 34;
-    fillRound(ex - 9, FLOOR_Y - 88, 18, 44, 3, '#c9463f');
-    fillRound(ex - 9, FLOOR_Y - 88, 18, 8, 3, '#a8342f');
-    fillRound(ex - 5, FLOOR_Y - 96, 10, 8, 2, '#3d4450');
-    ctx.fillStyle = rgba('#ffffff', 0.24);
-    ctx.fillRect(ex - 6, FLOOR_Y - 74, 4, 24);
+    if (f.exit) {
+      fillRound(x + 6, y - 30, w - 12, 18, 4, 'rgba(45, 120, 82, 0.9)');
+      ctx.fillStyle = '#f4fff8';
+      ctx.font = '700 9px "PingFang SC", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('安全出口', x + w / 2, y - 21);
+      ctx.textAlign = 'left';
+    }
   }
 
   /* ----------------------------------------------------------- 储物柜 --- */
@@ -739,6 +819,238 @@
     fillRound(x + 8, y - 12, 34, 5, 1, '#d8534f');
     fillRound(x + 6, y - 18, 38, 5, 1, '#4f7fd8');
     fillRound(x + 10, y - 24, 30, 5, 1, '#e0b64a');
+  }
+
+  /* --------------------------------------------------------- 走廊道具 --- */
+  function drawSwitch(f) {
+    const x = f.x;
+    const y = FLOOR_Y - 136;
+    const on = state.lights[f.floor];
+
+    fillRound(x - 16, y, 32, 42, 4, '#f7f1e5');
+    ctx.strokeStyle = 'rgba(90,70,50,0.25)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(x - 16, y, 32, 42);
+    fillRound(x - 11, y + 5, 22, 32, 3, '#ddd5c5');
+    fillRound(x - 6, on ? y + 9 : y + 20, 12, 12, 3, on ? '#f2c14e' : '#8b94a6');
+    ctx.fillStyle = 'rgba(70,55,40,0.5)';
+    ctx.font = '700 8px "PingFang SC", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('灯', x, y - 6);
+    ctx.textAlign = 'left';
+  }
+
+  function drawHydrant(f) {
+    const w = 58;
+    const h = 104;
+    const x = f.x - w / 2;
+    const y = FLOOR_Y - h;
+    const open = state.hydrants[f.floor];
+
+    fillRound(x - 5, y - 5, w + 10, h + 5, 4, '#8e2d2b');
+    fillRound(x, y, w, h, 3, '#d94b45');
+    ctx.fillStyle = 'rgba(80,20,20,0.22)';
+    ctx.fillRect(x, y, w, 5);
+
+    ctx.fillStyle = 'rgba(205,238,246,0.34)';
+    ctx.fillRect(x + 7, y + 12, w - 14, h - 28);
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 7, y + 12, w - 14, h - 28);
+
+    // 水带盘
+    ctx.strokeStyle = '#f5e7c8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + 48, 14, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(120,70,30,0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(x + w / 2, y + 48, 9, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 阀门
+    fillRound(x + w - 13, y + 64, 16, 10, 2, '#b9c0c8');
+    ctx.fillStyle = '#e8474a';
+    ctx.fillRect(x + w - 9, y + 62, 4, 14);
+
+    // 打开时翻开门板
+    if (open) {
+      ctx.save();
+      ctx.translate(x + w + 2, y + 12);
+      ctx.rotate(-0.34);
+      ctx.fillStyle = 'rgba(217,75,69,0.92)';
+      ctx.fillRect(0, 0, 20, h - 28);
+      ctx.strokeStyle = 'rgba(80,20,20,0.35)';
+      ctx.strokeRect(0, 0, 20, h - 28);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.font = '700 8px "PingFang SC", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('消防栓', x + w / 2, y + h - 7);
+    ctx.textAlign = 'left';
+  }
+
+  function drawStairs(f, pal) {
+    const x = f.x;
+    const w = 176;
+    const h = 176;
+    const left = x - w / 2;
+    const top = FLOOR_Y - h;
+
+    fillRound(left - 10, top - 10, w + 20, h + 12, 6, mix(pal.frame, '#000000', 0.22));
+    ctx.fillStyle = '#2c2b30';
+    ctx.fillRect(left, top, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillRect(left, top, w, 8);
+
+    // 向上/向下的台阶，用透视叠出来
+    for (let i = 0; i < 7; i++) {
+      const sw = w - 28 - i * 5;
+      const sx = left + 14 + i * 9;
+      const sy = FLOOR_Y - 8 - i * 21;
+      ctx.fillStyle = i % 2 ? '#8d8275' : '#a39787';
+      ctx.fillRect(sx, sy - 9, sw, 9);
+      ctx.fillStyle = 'rgba(45,38,32,0.28)';
+      ctx.fillRect(sx, sy, sw, 2);
+    }
+
+    // 扶手
+    ctx.strokeStyle = 'rgba(238,232,218,0.72)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(left + 22, FLOOR_Y - 34);
+    ctx.lineTo(left + 72, top + 34);
+    ctx.stroke();
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 5; i++) {
+      const t = i / 4;
+      const px = left + 22 + t * 50;
+      const py = FLOOR_Y - 34 - t * (h - 68);
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px, py + 24);
+      ctx.stroke();
+    }
+
+    // 楼层指示牌
+    fillRound(x - 56, top + 8, 112, 26, 5, '#f7f1e5');
+    ctx.fillStyle = '#3d3a38';
+    ctx.font = '800 12px "PingFang SC", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(f.floor === 1 ? '楼梯 · 上 2F' : '楼梯 · 下 1F', x, top + 21);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function drawFloorSign(pal) {
+    const x = 132;
+    const y = FLOOR_Y - 166;
+    const floor = state.floor;
+    fillRound(x - 42, y, 84, 54, 6, 'rgba(253, 251, 246, 0.9)');
+    ctx.strokeStyle = rgba('#6f5a43', 0.25);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x - 42, y, 84, 54);
+    ctx.fillStyle = '#2f3347';
+    ctx.font = '800 23px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${floor}F`, x, y + 20);
+    ctx.fillStyle = 'rgba(47,51,71,0.58)';
+    ctx.font = '700 9px "PingFang SC", system-ui, sans-serif';
+    ctx.fillText(floor === 1 ? '1 - 3 班' : '4 - 6 班', x, y + 41);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function drawCorridorFloor(pal) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-500, FLOOR_Y, WORLD_W + 1000, WU - FLOOR_Y + 50);
+    ctx.clip();
+
+    // 走廊地砖：比教室木地板更规整
+    for (let x = -500; x < WORLD_W + 1000; x += 132) {
+      ctx.strokeStyle = rgba(pal.floorSeam, 0.12);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x, FLOOR_Y);
+      ctx.lineTo(x, WU + 30);
+      ctx.stroke();
+    }
+    for (let i = 1; i <= 5; i++) {
+      const y = FLOOR_Y + ease(i / 6) * (WU - FLOOR_Y + 20);
+      ctx.strokeStyle = rgba(pal.floorSeam, 0.1 + i * 0.025);
+      ctx.lineWidth = 1.1 + i * 0.18;
+      ctx.beginPath();
+      ctx.moveTo(-500, y);
+      ctx.lineTo(WORLD_W + 1000, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSpray() {
+    for (const p of state.spray) {
+      const a = clamp(p.life / p.max, 0, 1);
+      ctx.fillStyle = `rgba(159, 220, 255, ${(a * 0.82).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawActionMarker() {
+    if (!state.action) return;
+    const x = state.action.x;
+    const pulse = 0.72 + Math.sin(state.time * 5) * 0.18;
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 209, 102, ${pulse.toFixed(3)})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(x, FLOOR_Y + 4, 28, 7, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - 7, FLOOR_Y - 7);
+    ctx.lineTo(x, FLOOR_Y - 15);
+    ctx.lineTo(x + 7, FLOOR_Y - 7);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCorridor(pal) {
+    drawWall(pal);
+    for (const f of features) {
+      switch (f.type) {
+        case 'window': drawWindow(f, pal); break;
+        case 'door': drawDoor(f, pal); break;
+        case 'bulletin': drawBulletin(f, pal); break;
+        case 'cabinet': drawCabinet(f, pal); break;
+        case 'switch': drawSwitch(f); break;
+        case 'hydrant': drawHydrant(f); break;
+        default: break;
+      }
+    }
+
+    drawFloor(pal);
+    drawCorridorFloor(pal);
+    drawLightShafts(pal);
+    drawFloorSign(pal);
+
+    for (const f of features) if (f.type === 'stairs') drawStairs(f, pal);
+    drawSpray();
+    drawActionMarker();
+  }
+
+  function drawFade() {
+    if (state.fade <= 0) return;
+    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    ctx.fillStyle = `rgba(8, 10, 16, ${(state.fade * 0.86).toFixed(3)})`;
+    ctx.fillRect(0, 0, view.w, view.h);
   }
 
   /* ------------------------------------------------------------- 挂钟 --- */
@@ -1086,6 +1398,11 @@
     ctx.fillStyle = rgba(pal.ambient, pal.ambientA);
     ctx.fillRect(0, 0, view.w, view.h);
 
+    if (state.scene === 'corridor' && !state.lights[state.floor]) {
+      ctx.fillStyle = 'rgba(5, 8, 16, 0.44)';
+      ctx.fillRect(0, 0, view.w, view.h);
+    }
+
     const r = Math.max(view.w, view.h) * 0.8;
     const vg = ctx.createRadialGradient(
       view.w / 2, view.h * 0.46, r * 0.42,
@@ -1119,6 +1436,17 @@
     e.preventDefault();
     state.keys[k] = false;
   }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyE' && e.code !== 'Enter' && e.code !== 'Space') return;
+    if (e.repeat) return;
+    if (document.activeElement === elAction && e.code !== 'KeyE') return;
+    if (!state.action) return;
+    e.preventDefault();
+    interact();
+  }, { passive: false });
+
+  elAction.addEventListener('click', interact);
 
   window.addEventListener('blur', () => {
     state.keys.left = state.keys.right = false;
@@ -1172,6 +1500,185 @@
     elHint.classList.add('is-hidden');
   }
 
+  /* ------------------------------------------------------ 互动 / 场景切换 --- */
+  function actionLabel(it) {
+    if (!it) return '';
+    if (it.kind === 'door') return `进入 ${it.room} 班`;
+    if (it.kind === 'stairs') return it.toFloor === 2 ? '上二楼' : '下一楼';
+    if (it.kind === 'switch') return state.lights[state.floor] ? '关掉走廊灯' : '打开走廊灯';
+    if (it.kind === 'hydrant') return state.hydrants[state.floor] ? '关闭消防栓' : '检查消防栓';
+    if (it.kind === 'exit') return '回到走廊';
+    return '互动';
+  }
+
+  function findAction() {
+    let best = null;
+    for (const it of interactables) {
+      const d = Math.abs(it.x - state.heroX);
+      if (d <= it.radius && (!best || d < best.d)) best = { ...it, d };
+    }
+    return best;
+  }
+
+  function syncAction() {
+    const next = findAction();
+    state.action = next;
+    if (!next) {
+      state.actionKey = '';
+      elAction.hidden = true;
+      elActionLabel.textContent = '互动';
+      elAction.classList.remove('is-show');
+      return;
+    }
+    const key = `${next.kind}:${next.x}:${actionLabel(next)}`;
+    if (key === state.actionKey) return;
+    state.actionKey = key;
+    elAction.hidden = false;
+    elActionLabel.textContent = actionLabel(next);
+    elAction.classList.add('is-show');
+  }
+
+  function updateMap() {
+    const nearRoom = state.scene === 'corridor' && state.action?.kind === 'door'
+      ? state.action.room
+      : null;
+    for (const row of mapRows) {
+      row.classList.toggle('is-current', Number(row.dataset.floor) === state.floor);
+    }
+    for (const room of mapRooms) {
+      const n = Number(room.dataset.room);
+      const active = state.scene === 'classroom' ? n === state.room : n === nearRoom;
+      room.classList.toggle('is-active', active);
+    }
+  }
+
+  function enterRoom(room) {
+    state.corridorReturn = { x: state.heroX, floor: state.floor };
+    state.scene = 'classroom';
+    state.room = room;
+    state.heroX = 190;
+    state.vx = 0;
+    state.targetX = null;
+    state.keys.left = state.keys.right = false;
+    state.touchDir = 0;
+    state.dir = 1;
+    state.frame = IDLE_FRAME;
+    rebuildClassroom(room);
+    state.camX = clamp(state.heroX - view.visW * 0.5, 0, maxCam());
+    state.progress = 0;
+    state.fade = 1;
+    state.action = null;
+    state.actionKey = '';
+    updateHud();
+    updateMap();
+    syncAction();
+    showToast(`进入 ${room} 班教室`, 1300);
+  }
+
+  function exitRoom() {
+    const back = state.corridorReturn;
+    state.scene = 'corridor';
+    state.room = null;
+    state.floor = back.floor;
+    rebuildCorridor(back.floor);
+    state.heroX = clamp(back.x - 105, 56, WORLD_W - 56);
+    state.vx = 0;
+    state.targetX = null;
+    state.keys.left = state.keys.right = false;
+    state.touchDir = 0;
+    state.dir = 1;
+    state.frame = IDLE_FRAME;
+    state.camX = clamp(state.heroX - view.visW * 0.5, 0, maxCam());
+    state.fade = 1;
+    state.action = null;
+    state.actionKey = '';
+    updateHud();
+    updateMap();
+    syncAction();
+    showToast('回到走廊', 1000);
+  }
+
+  function changeFloor(to) {
+    state.floor = to;
+    state.scene = 'corridor';
+    state.room = null;
+    rebuildCorridor(to);
+    state.heroX = clamp(STAIR_X - 118, 56, WORLD_W - 56);
+    state.vx = 0;
+    state.targetX = null;
+    state.keys.left = state.keys.right = false;
+    state.touchDir = 0;
+    state.dir = -1;
+    state.frame = IDLE_FRAME;
+    state.spray = [];
+    state.camX = clamp(state.heroX - view.visW * 0.5, 0, maxCam());
+    state.fade = 1;
+    state.action = null;
+    state.actionKey = '';
+    updateHud();
+    updateMap();
+    syncAction();
+    showToast(to === 2 ? '来到二楼：4 - 6 班' : '来到一楼：1 - 3 班', 1500);
+  }
+
+  function toggleLights() {
+    const floor = state.floor;
+    state.lights[floor] = !state.lights[floor];
+    state.actionKey = '';
+    syncAction();
+    updateMap();
+    showToast(state.lights[floor] ? '走廊灯已打开' : '走廊灯已关闭', 1200);
+  }
+
+  function toggleHydrant() {
+    const floor = state.floor;
+    state.hydrants[floor] = !state.hydrants[floor];
+    state.sprayTimer = 0;
+    state.actionKey = '';
+    syncAction();
+    showToast(state.hydrants[floor] ? '消防栓已打开，水压正常' : '消防栓已关闭', 1400);
+  }
+
+  function interact() {
+    const it = state.action;
+    if (!it) return;
+    Sound.ensure();
+    if (it.kind === 'door') enterRoom(it.room);
+    else if (it.kind === 'exit') exitRoom();
+    else if (it.kind === 'stairs') changeFloor(it.toFloor);
+    else if (it.kind === 'switch') toggleLights();
+    else if (it.kind === 'hydrant') toggleHydrant();
+  }
+
+  function updateSpray(dt) {
+    for (let i = state.spray.length - 1; i >= 0; i--) {
+      const p = state.spray[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        state.spray.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 160 * dt;
+      p.vx *= 0.99;
+    }
+
+    if (state.scene !== 'corridor' || !state.hydrants[state.floor]) return;
+    state.sprayTimer -= dt;
+    if (state.sprayTimer > 0) return;
+    state.sprayTimer = 0.055;
+    state.spray.push({
+      x: HYDRANT_X + 34,
+      y: FLOOR_Y - 82,
+      vx: 38 + Math.random() * 22,
+      vy: -34 - Math.random() * 18,
+      life: 0.55,
+      max: 0.55,
+      r: 1.2 + Math.random() * 1.5,
+    });
+  }
+
   let lastFill = -1;
   let lastRoom = '';
   let lastTheme = '';
@@ -1183,16 +1690,12 @@
       lastFill = pct;
     }
 
-    let best = features[0];
-    let bestD = Infinity;
-    for (const f of features) {
-      const d = Math.abs(f.x - state.heroX);
-      if (d < bestD) {
-        bestD = d;
-        best = f;
-      }
+    let room = state.scene === 'corridor'
+      ? `${state.floor}F · 走廊`
+      : `${state.room}班 · 教室`;
+    if (state.scene === 'corridor' && state.action?.kind === 'door') {
+      room += ` · ${state.action.room}班门前`;
     }
-    const room = ZONE_LABEL[best.type] || '教室';
     if (room !== lastRoom) {
       elRoom.textContent = room;
       lastRoom = room;
@@ -1278,7 +1781,11 @@
     state.progress = clamp(state.heroX / (WORLD_W - 100), 0, 1);
 
     updateDust(dt);
+    updateSpray(dt);
+    if (state.fade > 0) state.fade = Math.max(0, state.fade - dt * 2.6);
+    syncAction();
     updateHud();
+    updateMap();
   }
 
   function render() {
@@ -1294,7 +1801,8 @@
     ctx.save();
     ctx.translate(-state.camX, 0);
     drawCeiling(pal);
-    drawRoom(pal);
+    if (state.scene === 'corridor') drawCorridor(pal);
+    else drawRoom(pal);
 
     drawDust();
     drawHero();
@@ -1308,6 +1816,7 @@
 
     drawAmbient(pal);
     drawMotes(1);
+    drawFade();
   }
 
   /* ------------------------------------------------------------ 启动 --- */
@@ -1322,6 +1831,8 @@
   }
 
   function boot() {
+    rebuildCorridor(1);
+    state.heroX = 220;
     resize();
 
     const params = new URLSearchParams(location.search);
@@ -1333,6 +1844,8 @@
     if (params.get('walk') === '1') state.keys.right = true;
     state.camX = clamp(state.heroX - view.visW * 0.5, 0, maxCam());
     state.progress = clamp(state.heroX / (WORLD_W - 100), 0, 1);
+    updateHud();
+    updateMap();
 
     requestAnimationFrame(frame);
 
@@ -1344,7 +1857,7 @@
     window.addEventListener('orientationchange', () => setTimeout(resize, 240));
 
     if (window.matchMedia('(hover: none)').matches) {
-      elHint.innerHTML = '按住下方按钮走动，或点一下地面让她走过去';
+      elHint.innerHTML = '按住下方按钮走动 · 靠近门或楼梯点互动按钮';
       setTimeout(hideHint, 6800);
     }
 

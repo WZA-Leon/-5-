@@ -4,7 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1b1b2a" />
+  <meta name="description" content="纯 JS Canvas 校园走廊小游戏：左右移动、进出教室、切换楼层与天气。" />
   <title>课间十分钟 · 走廊漫步</title>
+
+  <!-- PWA：全部使用相对路径，便于部署到根目录、子目录或 Tauri 自定义协议 -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="课间十分钟" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -16,21 +28,47 @@
     <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-off"><path d="M4 9h3l4-4v14l-4-4H4z" /><path d="M16 9l5 6M21 9l-5 6" /></svg>
   </button>
 
-  <main id="stage" aria-label="教室走廊游戏区域">
-    <canvas id="game" role="img" aria-label="教室背景，小学生角色可以左右移动"></canvas>
+  <main id="stage" aria-label="校园走廊与教室游戏区域">
+    <canvas id="game" role="img" aria-label="校园走廊地图，小学生角色可以左右移动并进入教室"></canvas>
 
     <div class="hud">
       <div class="hud__title">课间十分钟</div>
       <div class="hud__bar"><i id="progress-fill"></i></div>
       <div class="hud__meta">
-        <span id="room-label">教室 1</span>
+        <span id="room-label">1F · 走廊</span>
         <span id="theme-label">午后阳光</span>
       </div>
     </div>
 
-    <div class="hint" id="hint">
-      <kbd>←</kbd><kbd>→</kbd> 或 <kbd>A</kbd><kbd>D</kbd> 左右走动 · 下方按钮 / 触屏亦可
+    <div class="map" id="map" aria-label="楼层地图">
+      <div class="map__row" data-floor="2">
+        <span class="map__tag">2F</span>
+        <span class="map__rooms">
+          <span class="map__room" data-room="4">4</span>
+          <span class="map__room" data-room="5">5</span>
+          <span class="map__room" data-room="6">6</span>
+        </span>
+        <span class="map__stair" aria-hidden="true">↕</span>
+      </div>
+      <div class="map__row" data-floor="1">
+        <span class="map__tag">1F</span>
+        <span class="map__rooms">
+          <span class="map__room" data-room="1">1</span>
+          <span class="map__room" data-room="2">2</span>
+          <span class="map__room" data-room="3">3</span>
+        </span>
+        <span class="map__stair" aria-hidden="true">↕</span>
+      </div>
     </div>
+
+    <div class="hint" id="hint">
+      <kbd>←</kbd><kbd>→</kbd> 或 <kbd>A</kbd><kbd>D</kbd> 移动 · 靠近门 / 楼梯 / 道具后按 <kbd>E</kbd> 互动
+    </div>
+
+    <button class="action" id="action" type="button" hidden>
+      <span class="action__key">E</span>
+      <span id="action-label">互动</span>
+    </button>
 
     <div class="pad" id="pad">
       <button class="pad__btn" data-dir="-1" type="button" aria-label="向左走">
@@ -43,12 +81,13 @@
 
     <div class="loading" id="loading">
       <div class="loading__spinner"></div>
-      <p>正在布置教室…</p>
+      <p>正在布置校园…</p>
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
 
   <script src="js/game.js"></script>
+  <script src="js/pwa.js"></script>
 </body>
 </html>

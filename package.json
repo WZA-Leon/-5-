@@ -21,6 +21,7 @@
     "rig:init": "node tools/rig_pipeline.js --init",
     "preview": "node tools/preview_character.js hero4 hero",
     "stage": "node tools/stage_web.js",
+    "icons": "node tools/gen_icons.js",
     "check": "node tools/check_project.js"
   }
 }

@@ -122,6 +122,140 @@ body {
   color: rgba(34, 36, 58, 0.68);
 }
 
+/* ------------------------------------------------------------- 楼层地图 --- */
+.map {
+  position: absolute;
+  top: clamp(58px, 12%, 94px);
+  right: clamp(10px, 2%, 22px);
+  display: grid;
+  gap: 4px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  background: rgba(24, 26, 42, 0.54);
+  color: #f5f1e8;
+  box-shadow: 0 8px 22px -14px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+  font-size: clamp(8px, 1vmin + 3px, 11px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.map__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.38;
+  transition: opacity 0.25s ease;
+}
+
+.map__row.is-current {
+  opacity: 1;
+}
+
+.map__tag {
+  width: 24px;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.map__rooms {
+  display: flex;
+  gap: 3px;
+}
+
+.map__room {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 17px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.map__row.is-current .map__room {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+.map__room.is-active {
+  background: var(--ui-accent);
+  color: #fff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+}
+
+.map__stair {
+  margin-left: auto;
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.map__row.is-current .map__stair {
+  color: #ffd166;
+}
+
+/* ------------------------------------------------------------- 互动按钮 --- */
+.action {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(106px, 18%, 140px);
+  translate: -50% 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 99px;
+  background: rgba(24, 26, 42, 0.82);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.8);
+  font: inherit;
+  font-size: clamp(11px, 1.25vmin + 3px, 14px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: opacity 0.18s ease, translate 0.18s ease, background-color 0.15s ease;
+}
+
+.action[hidden] {
+  display: none;
+}
+
+.action.is-show {
+  opacity: 1;
+  translate: -50% 0;
+  pointer-events: auto;
+}
+
+.action:hover {
+  background: rgba(24, 26, 42, 0.94);
+}
+
+.action:active {
+  scale: 0.97;
+}
+
+.action__key {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #fdfbf6;
+  color: #2b2d47;
+  font-size: 11px;
+  font-weight: 900;
+}
+
 /* ------------------------------------------------------------- 操作提示 --- */
 .hint {
   position: absolute;
@@ -346,6 +480,17 @@ body {
     max-width: 62%;
   }
 
+  .map {
+    top: calc(64px + var(--safe-top));
+    right: 8px;
+    transform: scale(0.92);
+    transform-origin: top right;
+  }
+
+  .action {
+    bottom: calc(150px + var(--safe-bottom));
+  }
+
   .hint {
     top: auto;
     bottom: calc(90px + var(--safe-bottom));
@@ -373,11 +518,74 @@ body {
   .hint,
   .toast,
   .pad__btn,
-  .loading {
+  .loading,
+  .pwa-toast {
     transition-duration: 0.01ms;
   }
 
   .loading__spinner {
     animation-duration: 2.4s;
   }
+}
+
+/* -------------------------------------------------------------- PWA 层 --- */
+/* 安装按钮复用右上角小按钮的视觉，排在已有两个按钮左侧。
+   必须用 .ui-btn.corner.pwa-install 提高优先级，否则会被
+   `.ui-btn.corner + .ui-btn.corner`（right: 54px）盖掉并重叠。 */
+.ui-btn.corner.pwa-install {
+  right: calc(98px + var(--safe-right));
+}
+
+/* 更新提示：底部居中，安全区内，不挡操作区 */
+.pwa-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + var(--safe-bottom));
+  translate: -50% 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  padding: 9px 10px 9px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 99px;
+  background: rgba(24, 26, 42, 0.92);
+  color: #e9ecf7;
+  font-size: clamp(11px, 1.2vmin + 3px, 14px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: pwa-toast-in 0.24s ease both;
+}
+
+@keyframes pwa-toast-in {
+  from {
+    opacity: 0;
+    translate: -50% 10px;
+  }
+}
+
+.pwa-toast__btn {
+  flex: none;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 99px;
+  background: #e8474a;
+  color: #fff;
+  font: inherit;
+  font-size: 0.95em;
+  cursor: pointer;
+}
+
+.pwa-toast__btn:active {
+  transform: scale(0.96);
+}
+
+.pwa-toast__btn:focus-visible,
+.pwa-install:focus-visible {
+  outline: 2px solid #7fb2ff;
+  outline-offset: 2px;
 }

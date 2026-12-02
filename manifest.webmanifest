@@ -1,0 +1,52 @@
+{
+  "name": "课间十分钟 · 走廊漫步",
+  "short_name": "课间十分钟",
+  "description": "纯 JS Canvas 校园走廊小游戏：左右移动、进出教室、切换楼层与天气。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#141422",
+  "theme_color": "#1b1b2a",
+  "categories": ["games", "education"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/hero_preview.png",
+      "sizes": "984x944",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "走廊漫步角色预览"
+    }
+  ]
+}

@@ -47,10 +47,19 @@ for (const rel of [
   'index.html',
   'css/style.css',
   'js/game.js',
+  'js/pwa.js',
+  'sw.js',
+  'manifest.webmanifest',
   'package.json',
   'assets/hero.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
+  'icons/apple-touch-icon.png',
+  'icons/favicon-32.png',
   'tools/lib/paths.js',
   'tools/lib/rig.js',
+  'tools/gen_icons.js',
   'tools/rig_pipeline.js',
   'tools/characters/hero.json',
   'tools/build_rig_sheet.js',
@@ -149,7 +158,85 @@ if (!exists('assets/hero.webp')) {
   fail('assets/hero.webp is older than assets/hero.png: rebuild or delete it, otherwise the page shows stale art');
 }
 
-/* ------------------------------------------------- 7. 角色配置可加载 --- */
+/* ------------------------------------------------------ 7. PWA 完整性 --- */
+try {
+  const manifestPath = path.join(ROOT, 'manifest.webmanifest');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+
+  for (const key of ['name', 'short_name', 'start_url', 'scope', 'display', 'theme_color', 'background_color']) {
+    if (!manifest[key]) fail(`manifest.webmanifest 缺少 ${key}`);
+  }
+  if (manifest.display !== 'standalone') {
+    warn(`manifest display 是 ${manifest.display}，安装后不是独立窗口`);
+  }
+
+  // start_url / scope 必须是相对值，否则子目录或 Tauri 自定义协议下会跑飞
+  for (const key of ['start_url', 'scope', 'id']) {
+    const v = manifest[key];
+    if (v == null) continue;
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(v) || v.startsWith('/')) {
+      fail(`manifest ${key} 必须是相对路径，当前是 ${v}`);
+    }
+  }
+
+  const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
+  if (!icons.length) fail('manifest.webmanifest 没有任何 icons');
+  let has512 = false;
+  let hasMaskable = false;
+  for (const icon of icons) {
+    if (!icon || typeof icon.src !== 'string') {
+      fail('manifest icons 里有条目缺少 src');
+      continue;
+    }
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(icon.src) || icon.src.startsWith('/')) {
+      fail(`manifest icon 必须是相对路径：${icon.src}`);
+    }
+    if (!exists(icon.src)) fail(`manifest 引用的图标不存在：${icon.src}`);
+    if (icon.sizes === '512x512') has512 = true;
+    if (String(icon.purpose || '').includes('maskable')) hasMaskable = true;
+  }
+  if (!has512) fail('manifest 缺少 512x512 图标（安装提示与商店必需）');
+  if (!hasMaskable) fail('manifest 缺少 maskable 图标（Android 自适应图标必需）');
+
+  for (const shot of Array.isArray(manifest.screenshots) ? manifest.screenshots : []) {
+    if (shot && typeof shot.src === 'string' && !exists(shot.src)) {
+      fail(`manifest 截图不存在：${shot.src}`);
+    }
+  }
+} catch (err) {
+  fail(`manifest.webmanifest 无法解析：${err.message}`);
+}
+
+// Service Worker：预缓存清单必须真实存在，否则离线首开会白屏
+try {
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  if (!/self\.addEventListener\(\s*['"]fetch['"]/.test(sw)) fail('sw.js 没有 fetch 处理器');
+  if (!/self\.addEventListener\(\s*['"]install['"]/.test(sw)) fail('sw.js 没有 install 处理器');
+  if (!/self\.addEventListener\(\s*['"]activate['"]/.test(sw)) fail('sw.js 没有 activate 处理器');
+
+  const listed = [...sw.matchAll(/['"]\.\/([^'"]*)['"]/g)]
+    .map((m) => m[1])
+    .filter((p) => p && !p.includes('*'));
+  for (const rel of new Set(listed)) {
+    if (!exists(rel)) warn(`sw.js 预缓存条目不存在：${rel}（会被跳过，但建议清理）`);
+  }
+} catch (err) {
+  fail(`sw.js 无法读取：${err.message}`);
+}
+
+// 页面接线：manifest / 图标 / pwa.js 都要挂上
+try {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  if (!/rel=["']manifest["']/.test(html)) fail('index.html 没有引用 manifest');
+  if (!/href=["']manifest\.webmanifest["']/.test(html)) fail('index.html 的 manifest 路径不是相对 manifest.webmanifest');
+  if (!/js\/pwa\.js/.test(html)) fail('index.html 没有加载 js/pwa.js');
+  if (/<link[^>]+href=["']\//.test(html)) fail('index.html 存在以 / 开头的绝对路径引用');
+  if (!/apple-touch-icon/.test(html)) warn('index.html 缺少 apple-touch-icon（iOS 主屏图标会退化）');
+} catch (err) {
+  fail(`index.html 无法读取：${err.message}`);
+}
+
+/* ------------------------------------------------- 8. 角色配置可加载 --- */
 try {
   const { listCharacters, loadConfig } = require('./lib/rig');
   const ids = listCharacters();
@@ -177,6 +264,22 @@ try {
   }
 } catch (err) {
   fail(`角色配置检查失败：${err.message}`);
+}
+
+/* ------------------------------------------- 9. 文档里的脚本引用有效 --- */
+// 防止 README 继续指挥用户去跑已经不存在的脚本
+for (const doc of ['README.md', path.join('tools', 'README.md')]) {
+  let text;
+  try {
+    text = fs.readFileSync(path.join(ROOT, doc), 'utf8');
+  } catch {
+    warn(`${doc} 不存在，跳过文档引用检查`);
+    continue;
+  }
+  for (const m of text.matchAll(/tools\/([a-z0-9_]+)\.js(?![\w.])/g)) {
+    const rel = path.join('tools', `${m[1]}.js`);
+    if (!exists(rel)) fail(`${doc} 引用了不存在的脚本：${rel}`);
+  }
 }
 
 /* ------------------------------------------------------------- 输出 --- */

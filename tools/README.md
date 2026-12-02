@@ -37,6 +37,9 @@ const { ROOT } = require('./lib/paths'); // 仓库根目录，不是 cwd
 # 生产精灵表：16 帧走路 + 1 帧站立 = 17 列 × 2 行，320×460/格
 node tools/build_rig_sheet.js
 
+# 一条命令跑完：切件 -> 拼帧 -> 打包 -> 校验尺寸（必须给角色 id，脚本不猜）
+node tools/rig_pipeline.js hero
+
 # 本地预览（默认 127.0.0.1:8123；手机同网段调试显式指定 HOST）
 node tools/serve.js
 PORT=8080 HOST=0.0.0.0 node tools/serve.js          # macOS / Linux / Git Bash
@@ -62,8 +65,7 @@ npm run check
 
 ```bash
 node tools/extract_sheet3.js      # 3.png -> tools/ref/rig/sheet3/pXX_*.png
-node tools/rig3_assemble.js       # 拼站立预览 -> tools/ref/rig/rig3/idle_*
-node tools/rig3_walk.js           # 生成 16 帧 layers -> tools/ref/rig/rig3/walk_*
+node tools/rig3_walk.js           # 1 帧站立 + 16 帧走路 layers -> tools/ref/rig/hero/
 node tools/build_rig_sheet.js     # 打包 -> assets/hero.png + hero.webp
 ```
 
