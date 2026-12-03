@@ -4,13 +4,17 @@
 
    node tools/rig_pipeline.js <角色id>            生成分层帧 + 精灵表（默认）
    node tools/rig_pipeline.js <角色id> --frames   只生成分层帧
-   node tools/rig_pipeline.js <角色id> --sheet    只打包精灵表（复用已有帧）
+   node tools/rig_pipeline.js <角色id> --sheet    只打包精灵表
    node tools/rig_pipeline.js <角色id> --report   打印锚点/尺寸自检
    node tools/rig_pipeline.js <角色id> --measure  量鞋口与裤脚，给出对齐建议
    node tools/rig_pipeline.js --list              列出所有角色配置
    node tools/rig_pipeline.js --init <新id>       从模板新建一份角色配置
 
    角色配置：tools/characters/<id>.json（详见 tools/CHARACTERS.md）
+
+   腿部（本文件新增的构建路径）：2 骨 IK + 贴图蒙皮变形 → 像素化 → 拼表
+     · tools/lib/legdeform.js  两段刚性仿射 + 膝部羽化（贴图是真的被掰弯）
+     · tools/lib/pixelmap.js   k×k 块平均 + 全局调色板 + 硬 alpha + 最近邻放大
    ========================================================================== */
 
 const fs = require('node:fs');
@@ -19,14 +23,15 @@ const {
   listCharacters,
   loadConfig,
   createRig,
-  buildAllFrames,
-  buildSheet,
+  composeCell,
   writeFrames,
   writeSheet,
   measureAlignment,
   CHARACTERS_DIR,
 } = require('./lib/rig');
-const { readImage, writeImage } = require('./lib');
+const { Image, readImage, writeImage } = require('./lib');
+const { createLegDeform } = require('./lib/legdeform');
+const { downsample, quantize, upscale, buildPalette } = require('./lib/pixelmap');
 const { ROOT, toUrlPath } = require('./lib/paths');
 
 const TEMPLATE = '_template.json';
@@ -67,7 +72,7 @@ function initCharacter(id) {
   console.log(`已创建 ${toUrlPath(file)}`);
   console.log('接下来：');
   console.log(`  1. 把 8 个部件图放进 ${cfg.parts.dir}/（文件名见配置 parts.files）`);
-  console.log(`  2. 按实际尺寸调 parts.files / anchors / scale`);
+  console.log('  2. 按实际尺寸调 parts.files / anchors / scale');
   console.log(`  3. node tools/rig_pipeline.js ${id} --measure   看鞋口与裤脚差多少`);
   console.log(`  4. node tools/rig_pipeline.js ${id} --report    看整体比例`);
   console.log(`  5. node tools/rig_pipeline.js ${id}             出帧 + 出表`);
@@ -91,7 +96,7 @@ function report(cfg) {
   line('髋轴间距', `${(A.hip_r[0] - A.hip_l[0]).toFixed(1)} 局部 / ${((A.hip_r[0] - A.hip_l[0]) * s).toFixed(1)} 像素`);
   line('脚踝偏移', `${A.ankle_dy.toFixed(1)}（腿和鞋共用）`);
   line('颠簸', `${cfg.bob}px`);
-  line('手臂上移', `${cfg.arm.up}px，摆幅 ${cfg.arm.amp}°`);
+  line('手臂上移', `${cfg.arm.up}px，摆平 ${cfg.arm.amp}°`);
   line('鞋前后偏移', `左 ${cfg.shoe.align_dx.l + cfg.shoe.forward_dx}，右 ${cfg.shoe.align_dx.r + cfg.shoe.forward_dx}`);
   console.log('');
 }
@@ -124,6 +129,198 @@ function verify(cfg) {
   console.log(`${ok ? 'OK' : 'FAIL'} ${toUrlPath(sheetPath)} ${img.width}×${img.height}（期望 ${expectW}×${expectH}）`);
 }
 
+/* ==========================================================================
+   腿部 IK + 蒙皮 + 像素化 的整条构建路径
+   ========================================================================== */
+
+/** 把一行的图层树摊平成签名（组用 'group' 占位），用于断言两行结构同构 */
+function rowSignature(items, depth = 0, out = []) {
+  for (const it of items) {
+    if (it.group) {
+      out.push(`${'.'.repeat(depth)}group`);
+      rowSignature(it.group, depth + 1, out);
+    } else {
+      out.push(`${'.'.repeat(depth)}${it.src}`);
+    }
+  }
+  return out;
+}
+
+/**
+ * row1 不参与渲染：它是 row0 逐格水平翻转的产物（镜像由构造保证，不需要第二份配置）。
+ * 这里只断言「rows 恰好 2 行，且 rows[1] 与 rows[0] 的图层树同构（只允许 flip 不同）」，
+ * 防止以后有人在 rows[1] 里加/删图层，误以为它会生效。
+ */
+function assertMirrorRows(cfg) {
+  if (!Array.isArray(cfg.rows) || cfg.rows.length !== 2) {
+    throw new Error(`rows 必须恰好 2 行（朝左/朝右），当前 ${cfg.rows ? cfg.rows.length : 0} 行`);
+  }
+  const sig0 = rowSignature(cfg.rows[0].layers).join('|');
+  const sig1 = rowSignature(cfg.rows[1].layers).join('|');
+  if (sig0 !== sig1) {
+    throw new Error(
+      `rows[1] 图层结构与 rows[0] 不同构（rows[1] 由 flip 派生，结构必须一致）：\n` +
+        `  row0 = ${rowSignature(cfg.rows[0].layers).join(',')}\n` +
+        `  row1 = ${rowSignature(cfg.rows[1].layers).join(',')}`
+    );
+  }
+}
+
+/**
+ * 生成 17 格（col0 静止 + 16 走路）：
+ *   1) 每格：legdeform 用 2 骨 IK 画腿与鞋（贴图蒙皮），其余部件沿用 rig.js 的合成逻辑；
+ *   2) 全表统一调色板（median-cut）→ 逐格像素化（k×k 块 + 硬 alpha）；
+ *   3) row1 由 row0 逐格水平翻转复制，保证严格镜像。
+ */
+function buildIkFrames(cfg) {
+  const rig = createRig(cfg);
+  const deform = createLegDeform({ layers: rig.layers, anchors: rig.anchors, cfg });
+  const metrics = rig.idleMetrics().metrics;
+
+  const N = cfg.sheet.frames;
+  const amp = cfg.leg.amp;
+  const pixelCfg = Object.assign({ k: 4, colors: 48, alphaCut: 0.5 }, cfg.pixel || {});
+  const k = Math.max(1, Math.round(pixelCfg.k));
+
+  /** 一帧的全部分层（已 toFinal + 贴地） */
+  const layerSet = (phase, ampPx = amp) => {
+    const legs = deform.renderLegs(phase, ampPx);
+    const shoes = deform.renderShoes(phase, ampPx);
+    const torso = rig.renderTorso();
+    const armfar = rig.renderArms(phase, 'far');
+    const armnear = rig.renderArms(phase, 'near');
+
+    const legsCell = rig.toFinal(legs.img, metrics);
+    const shoesCell = rig.toFinal(shoes.img, metrics);
+    const torsoCell = rig.toFinal(torso, metrics);
+    const bodyCell = rig.toFinal(legs.img.over(shoes.img).over(torso), metrics);
+
+    // 脚底贴地：直接对到「脚底下沿」= ground_y - 1（像素块最后一行所在行）
+    const bottom = bodyCell.bbox(0).y1;
+    const dy = cfg.cell.ground_y - 1 - bottom;
+    const mv = (img) => (dy ? rig.translate(img, dy) : img);
+
+    // 颠簸：只抬上半身（腿和脚保持贴地）。bob 默认 0，非 0 时会被垂直块锁定兜住。
+    const bob = Math.round(cfg.bob * Math.abs(Math.sin(phase)));
+    const mvUp = (img) => {
+      const base = mv(img);
+      return bob ? rig.translate(base, bob) : base;
+    };
+
+    const layers = {
+      body: mv(bodyCell),
+      legs: mv(rig.toFinal(legs.img.over(shoes.img), metrics)),
+      legsonly: mv(legsCell),
+      shoes: mv(shoesCell),
+      torso: mvUp(torsoCell),
+      armfar: mvUp(rig.toFinal(armfar, metrics)),
+      armnear: mvUp(rig.toFinal(armnear, metrics)),
+    };
+
+    // layerVariants（例如静止帧的 shoesidle）
+    for (const [name, spec] of Object.entries(cfg.layerVariants || {})) {
+      const kind = spec.kind || name;
+      if (kind === 'shoes') {
+        const v = deform.renderShoes(phase, ampPx, {
+          swapOrder: !!spec.swapOrder,
+          mirrorFront: !!spec.mirrorFront,
+        });
+        layers[name] = mv(rig.toFinal(v.img, metrics));
+      }
+    }
+
+    return { layers, poses: legs.poses };
+  };
+
+  // 16 个走路帧
+  const walk = [];
+  for (let i = 0; i < N; i++) {
+    walk.push(layerSet((2 * Math.PI * i) / N).layers);
+  }
+
+  // 静止帧：amp=0（直腿站立、抬脚量 0），再按 idle.override 换掉指定层
+  const idle = layerSet(0, 0);
+  const idleFrame = { ...walk[cfg.idle.useFrame] };
+  for (const [key, variant] of Object.entries(cfg.idle.override || {})) {
+    if (!idle.layers[variant]) throw new Error(`idle.override 引用了不存在的图层 ${variant}`);
+    idleFrame[key] = idle.layers[variant];
+  }
+
+  const frames = [idleFrame, ...walk];
+
+  // ---- 两遍式像素化：先全部 AA 合成 320×460 格，再统一调色板量化 ----
+  const cellsAA = frames.map((layers) => composeCell(cfg.rows[0], layers));
+  const palette = buildPalette(
+    cellsAA.map((c) => downsample(c, k, pixelCfg.alphaCut)),
+    Math.max(2, pixelCfg.colors | 0)
+  );
+
+  const quantizeCell = (aa) =>
+    upscale(quantize(downsample(aa, k, pixelCfg.alphaCut), palette), k, aa.width, aa.height);
+
+  /**
+   * 垂直块锁定（硬断言，不再静默通过）。
+   *
+   * 像素化后 bbox 的上下沿只能落在块边界上（k=4 → 每次跳动 4px），而闸门要求
+   * 相邻帧 bbox 纵向抖动 <= 3px，即整表顶边/底边必须在同一块行。
+   * 目标行由 cfg 推导：wantFoot 必须 ≡ k-1 (mod k)，否则 k 与该 ground_y 不兼容。
+   * 搜索半径也由 k 推导；搜不到就 throw 并打印每格 top/bottom 诊断。
+   */
+  const wantFoot = cfg.cell.ground_y - 1;
+  if ((wantFoot - (k - 1)) % k !== 0) {
+    throw new Error(
+      `垂直块锁定不可能：ground_y-1=${wantFoot} 与块 k=${k} 不兼容（需 ≡ ${k - 1} mod ${k}）`
+    );
+  }
+  const radius = 2 * k;
+  let shift = null;
+  const diag = [];
+  for (let s = -radius; s <= radius && shift === null; s++) {
+    const bbs = cellsAA.map((aa) => {
+      const low = downsample(s ? rig.translate(aa, s) : aa, k, pixelCfg.alphaCut);
+      return low.bbox(0);
+    });
+    if (bbs.some((bb) => !bb)) continue;
+    const tops = bbs.map((bb) => bb.y0 * k);
+    const feet = bbs.map((bb) => bb.y1 * k + (k - 1));
+    diag.push({ s, tops: [...new Set(tops)], feet: [...new Set(feet)] });
+    const topSet = new Set(tops);
+    const footSet = new Set(feet);
+    if (topSet.size === 1 && footSet.size === 1 && feet[0] === wantFoot) shift = s;
+  }
+  if (shift === null) {
+    throw new Error(
+      `垂直块锁定失败：在 ±${radius}px 内找不到使 ${cellsAA.length} 格顶边同块行、` +
+        `底边=${wantFoot} 的偏移。诊断=${JSON.stringify(diag.slice(0, 6))}`
+    );
+  }
+  const cells = cellsAA.map((aa) => quantizeCell(shift ? rig.translate(aa, shift) : aa));
+
+  // 断言：17 格顶边/底边确实落在同一块行（像素化后逐格复核）
+  const finalBbs = cells.map((c) => c.bbox(0));
+  const topRows = new Set(finalBbs.map((bb) => bb.y0));
+  const footRows = new Set(finalBbs.map((bb) => bb.y1));
+  if (topRows.size !== 1 || footRows.size !== 1 || [...footRows][0] !== wantFoot) {
+    throw new Error(
+      `像素化后块行不一致：top=${[...topRows]} foot=${[...footRows]}（期望唯一且 foot=${wantFoot}）`
+    );
+  }
+
+  // ---- 拼表：row0 = 朝左（像素化格），row1 = row0 逐格水平翻转（构造即镜像） ----
+  const { cols, rows } = cfg.sheet;
+  const { w: CW, h: CH } = cfg.cell;
+  if (frames.length !== cols) throw new Error(`帧数 ${frames.length} 与 sheet.cols ${cols} 不一致`);
+  if (cfg.rows.length !== rows) throw new Error(`rows 声明 ${cfg.rows.length} 行，与 sheet.rows ${rows} 不一致`);
+  assertMirrorRows(cfg);
+  const sheet = new Image(CW * cols, CH * rows);
+  cells.forEach((cell, i) => {
+    sheet.copyInto(cell, i * CW, 0);
+    sheet.copyInto(cell.flipH(), i * CW, CH);
+  });
+
+  return { rig, deform, walk, frames, cells, sheet, palette, k };
+}
+
 function main() {
   const opts = parseArgs(process.argv.slice(2));
 
@@ -151,43 +348,24 @@ function main() {
     return;
   }
 
-  let frames = null;
+  const built = buildIkFrames(cfg);
+
   if (opts.frames) {
-    const built = buildAllFrames(cfg);
     writeFrames(cfg, built.walk);
     // 静止帧单独存一份，方便检查
-    const idleLayers = built.frames[0];
-    for (const [name, img] of Object.entries(idleLayers)) {
+    for (const [name, img] of Object.entries(built.frames[0])) {
       writeImage(path.join(cfg.outDir, `idle_${name}.png`), img);
     }
-    frames = built.frames;
-    console.log(`[帧] ${toUrlPath(cfg.outDir)}  1 静止 + ${cfg.sheet.frames} 走路`);
+    console.log(
+      `[帧] ${toUrlPath(cfg.outDir)}  1 静止 + ${cfg.sheet.frames} 走路` +
+        '（分层中间产物，未像素化；与 assets/hero.png 不同源，勿直接当美术源）'
+    );
   }
 
   if (opts.sheet) {
-    if (!frames) {
-      // 复用已有帧目录
-      const readFrame = (i) => {
-        const tag = (i) => String(i).padStart(2, '0');
-        const names = ['body', 'legs', 'legsonly', 'shoes', 'torso', 'armfar', 'armnear', ...Object.keys(cfg.layerVariants || {})];
-        const out = {};
-        for (const n of names) {
-          const f = path.join(cfg.outDir, `walk_${tag(i)}_${n}.png`);
-          if (fs.existsSync(f)) out[n] = readImage(f);
-        }
-        return out;
-      };
-      const idleFrame = { ...readFrame(cfg.idle.useFrame) };
-      for (const [key, variant] of Object.entries(cfg.idle.override || {})) {
-        const f = path.join(cfg.outDir, `walk_${String(cfg.idle.useFrame).padStart(2, '0')}_${variant}.png`);
-        if (fs.existsSync(f)) idleFrame[key] = readImage(f);
-      }
-      frames = [idleFrame];
-      for (let i = 0; i < cfg.sheet.frames; i++) frames.push(readFrame(i));
-    }
-    const sheet = buildSheet(cfg, frames);
-    writeSheet(cfg, sheet);
-    console.log(`[表] ${toUrlPath(cfg.outPng)}  ${sheet.width}×${sheet.height}`);
+    writeSheet(cfg, built.sheet);
+    console.log(`[表] ${toUrlPath(cfg.outPng)}  ${built.sheet.width}×${built.sheet.height}`);
+    console.log(`[调色板] ${built.palette.length} 色，块 ${built.k}×${built.k}`);
     verify(cfg);
   }
 }
@@ -201,4 +379,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { parseArgs, report, verify, measure, initCharacter };
+module.exports = { parseArgs, report, verify, measure, initCharacter, buildIkFrames };

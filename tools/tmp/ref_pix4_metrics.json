@@ -1,0 +1,80 @@
+{
+  "tool": "measure_block_pix",
+  "version": 1,
+  "inputPath": "tmp_pix4.png",
+  "width": 660,
+  "height": 460,
+  "bbox": {
+    "x0": 96,
+    "y0": 0,
+    "x1": 607,
+    "y1": 459
+  },
+  "colors": 2912,
+  "visiblePixels": 81616,
+  "semiPixels": 0,
+  "semiRatioOfVisible": 0,
+  "meanAlpha": 255,
+  "ks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8
+  ],
+  "perK": [
+    {
+      "k": 1,
+      "wholeConsistentRatio": 1,
+      "regionOpaqueConsistentRatio": 1,
+      "regionOpaqueBlocks": 81616,
+      "regionConsistentRatio": 1
+    },
+    {
+      "k": 2,
+      "wholeConsistentRatio": 1,
+      "regionOpaqueConsistentRatio": 1,
+      "regionOpaqueBlocks": 20404,
+      "regionConsistentRatio": 1
+    },
+    {
+      "k": 3,
+      "wholeConsistentRatio": 0.793375,
+      "regionOpaqueConsistentRatio": 0.313604,
+      "regionOpaqueBlocks": 9681,
+      "regionConsistentRatio": 0.733218
+    },
+    {
+      "k": 4,
+      "wholeConsistentRatio": 1,
+      "regionOpaqueConsistentRatio": 1,
+      "regionOpaqueBlocks": 5101,
+      "regionConsistentRatio": 1
+    },
+    {
+      "k": 5,
+      "wholeConsistentRatio": 0.724061,
+      "regionOpaqueConsistentRatio": 0.077707,
+      "regionOpaqueBlocks": 3629,
+      "regionConsistentRatio": 0.624787
+    },
+    {
+      "k": 6,
+      "wholeConsistentRatio": 0.702751,
+      "regionOpaqueConsistentRatio": 0.060582,
+      "regionOpaqueBlocks": 2542,
+      "regionConsistentRatio": 0.616409
+    },
+    {
+      "k": 8,
+      "wholeConsistentRatio": 0.708173,
+      "regionOpaqueConsistentRatio": 0.081232,
+      "regionOpaqueBlocks": 1428,
+      "regionConsistentRatio": 0.626919
+    }
+  ],
+  "bestK": 1,
+  "bestKOpaqueConsistentRatio": 1
+}

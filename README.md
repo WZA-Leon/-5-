@@ -28,12 +28,19 @@ node tools/serve.js
 ## 构建精灵表
 
 ```bash
-node tools/build_rig_sheet.js
-# 或 npm run build
+npm run build          # = node tools/rig_pipeline.js hero
 ```
 
-该命令读取 `tools/ref/rig/rig3/walk_*` 的 16 帧，生成 `assets/hero.png` 和 `assets/hero.webp`。
-没有 ffmpeg 时只生成 PNG，游戏会自动回退；PNG 编解码本身是纯 JS。
+`tools/characters/hero.json` + `tools/ref/rig/sheet3/p01..p08` → `assets/hero.png` / `assets/hero.webp`：
+17 列 × 2 行、单格 320×460，col0 静止 + col1..16 走路循环，行 0 朝左、行 1 朝右（行 1 = 行 0 逐格水平镜像）。
+
+- **腿部 = 2 骨解析 IK + 两段蒙皮变形**：髋→膝→踝按余弦定理解析求解，大腿/小腿各一次刚体仿射，
+  膝部 ±7px smoothstep 羽化带按静止空间权重混合；鞋口锚定同一条腿的 IK 踝点。
+- **最终在 320×460 格上像素化**：4×4 块 alpha 加权平均 + 覆盖率 0.5 二值化（硬 alpha，半透明为 0）
+  → 全表统一 48 色确定性调色板（median-cut + k-means）→ 最近邻 ×4 放大；块网格锚定格内 (0,0)，
+  着地下沿固定 452（footY=451），整表 5440×920。
+- 没有 ffmpeg 时只生成 PNG，游戏会自动回退；PNG 编解码本身是纯 JS。
+- `tools/ref/rig/hero/*` 是构建中间产物（分层、**未像素化**），与 assets 表不同源，别直接当美术源。
 
 完整流水线、单图工具和路径规则见 [`tools/README.md`](tools/README.md)。
 

@@ -34,7 +34,7 @@ function hasFfmpeg() {
   return ffmpegOk;
 }
 
-/** 用 ffmpeg/libwebp 编码；失败返回 false（调用方打印提示即可） */
+/** 用 ffmpeg/libwebp 编码（**无损**：交付物是 4×4 像素图，必须与 png 逐像素一致）；失败返回 false */
 function writeWebP(file, img, quality = 92) {
   if (!hasFfmpeg()) return false;
   ensureDir(path.dirname(file));
@@ -43,7 +43,8 @@ function writeWebP(file, img, quality = 92) {
     '-f', 'rawvideo', '-pixel_format', 'rgba',
     '-video_size', `${img.width}x${img.height}`,
     '-i', 'pipe:0', '-frames:v', '1',
-    '-c:v', 'libwebp', '-quality', String(quality),
+    // libwebp 无损：-lossless 1 时 -quality 退化为压缩力度（0~100，越大越慢/越小），保留作调优
+    '-c:v', 'libwebp', '-lossless', '1', '-quality', String(quality),
     file,
   ];
   const r = spawnSync('ffmpeg', args, {

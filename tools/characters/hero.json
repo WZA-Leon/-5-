@@ -65,8 +65,24 @@
   },
 
   "leg": {
-    "amp": 26,
+    "amp": 10,
     "hip_shift_l_x": -6
+  },
+
+  "ik": {
+    "thighRatio": 0.52,
+    "lift": 10,
+    "liftSkew": 0.8,
+    "band": 7,
+    "kneeForward": -1,
+    "footAngle": 0,
+    "strideScale": 1
+  },
+
+  "pixel": {
+    "k": 4,
+    "colors": 48,
+    "alphaCut": 0.5
   },
 
   "shoe": {
@@ -77,7 +93,7 @@
     "dy": { "l": 0, "r": 0 }
   },
 
-  "bob": 7,
+  "bob": 0,
 
   "cell": {
     "w": 320,
@@ -109,7 +125,7 @@
             { "src": "armfar" },
             {
               "group": [
-                { "src": "legsonly" },
+                { "src": "legsonly", "flip": true },
                 { "src": "shoes", "flip": true },
                 { "src": "torso", "flip": true }
               ]
@@ -121,13 +137,15 @@
     },
     {
       "name": "朝右（下行）",
+      "derivedFrom": 0,
+      "note": "本行不参与渲染：构建时 row1 = row0 逐格水平翻转。这里保留结构镜像，仅为配置可读性；flip 取反=r0 的镜像。",
       "layers": [
         {
           "group": [
             { "src": "armfar", "flip": true },
             {
               "group": [
-                { "src": "legsonly", "flip": true },
+                { "src": "legsonly", "flip": false },
                 { "src": "shoes" },
                 { "src": "torso" }
               ]

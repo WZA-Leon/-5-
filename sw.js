@@ -12,7 +12,7 @@
    版本号变更会清掉旧缓存（见 activate）。
    ========================================================================== */
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `corridor-shell-${VERSION}`;
 const ASSET_CACHE = `corridor-assets-${VERSION}`;
 
