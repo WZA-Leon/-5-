@@ -1,0 +1,7268 @@
+{
+  "tool": "verify_hero_sheet",
+  "schemaVersion": 3,
+  "caliber": "pixel-4x4",
+  "generatedAt": "2026-12-03T09:25:27.149Z",
+  "verdict": "PASS",
+  "sheet": {
+    "path": "E:\\-5-\\assets\\hero.png",
+    "displayPath": "assets/hero.png",
+    "exists": true,
+    "readable": true,
+    "error": null,
+    "bytes": 92026,
+    "mtime": "2026-12-03T09:24:47.852Z",
+    "mtimeMs": 1796289887852.4934,
+    "sha256": "b755cac4645f453824bf960d7cc2cb3fe5dd9072b0f91780393cef17fb59f879"
+  },
+  "webp": {
+    "path": "E:\\-5-\\assets\\hero.webp",
+    "displayPath": "assets/hero.webp",
+    "exists": true,
+    "bytes": 25012,
+    "mtime": "2026-12-03T09:24:48.071Z",
+    "mtimeMs": 1796289888071.2466,
+    "header": {
+      "ok": true,
+      "format": "VP8L",
+      "width": 5440,
+      "height": 920
+    }
+  },
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "width": 5440,
+    "height": 920,
+    "expectedWidth": 5440,
+    "expectedHeight": 920,
+    "cols": 17,
+    "rows": 2,
+    "expectedCols": 17,
+    "expectedRows": 2,
+    "cellWidth": 320,
+    "cellHeight": 460,
+    "sizeOk": true,
+    "gridOk": true
+  },
+  "alerts": {
+    "thresholds": {
+      "footDriftPx": 2,
+      "bboxJitterAdjacentPx": 3,
+      "distinctColors": 20000,
+      "semiRatioOfAll": 0.02
+    },
+    "items": [
+      {
+        "id": "footDrift",
+        "message": "行内各帧脚底 y 漂移 <= 2px",
+        "threshold": 2,
+        "actual": 0,
+        "triggered": false
+      },
+      {
+        "id": "bboxJitterAdjacent",
+        "message": "相邻帧 bbox 纵向抖动 <= 3px",
+        "threshold": 3,
+        "actual": 0,
+        "triggered": false
+      },
+      {
+        "id": "distinctColors",
+        "message": "全表不同 RGB 颜色数 <= 20000",
+        "threshold": 20000,
+        "actual": 48,
+        "triggered": false
+      },
+      {
+        "id": "semiRatio",
+        "message": "半透明像素占比 <= 2.00%",
+        "threshold": 0.02,
+        "actual": 0,
+        "triggered": false
+      }
+    ],
+    "bboxJitterXInfo": 12
+  },
+  "geometry": {
+    "cellWidth": 320,
+    "cellHeight": 460,
+    "expectedCols": 17,
+    "expectedRows": 2,
+    "expectedWidth": 5440,
+    "expectedHeight": 920,
+    "width": 5440,
+    "height": 920,
+    "cols": 17,
+    "rows": 2,
+    "leftoverWidthPx": 0,
+    "leftoverHeightPx": 0,
+    "groundY": 452,
+    "bandHeight": 24,
+    "blockScale": 4,
+    "sizeOk": true,
+    "gridOk": true
+  },
+  "totals": {
+    "pixels": 5004800,
+    "visiblePixels": 1216992,
+    "visibleRatio": 0.2432,
+    "semiPixels": 0,
+    "semiRatioOfAll": 0,
+    "semiRatioOfVisible": 0,
+    "distinctColors": 48,
+    "distinctColorsCapped": false,
+    "paletteTop": [
+      {
+        "hex": "#1e1618",
+        "count": 213472
+      },
+      {
+        "hex": "#0c090a",
+        "count": 160640
+      },
+      {
+        "hex": "#2e2934",
+        "count": 156480
+      },
+      {
+        "hex": "#262028",
+        "count": 117504
+      },
+      {
+        "hex": "#f8f4f9",
+        "count": 70336
+      },
+      {
+        "hex": "#fcceb7",
+        "count": 47744
+      },
+      {
+        "hex": "#312325",
+        "count": 39392
+      },
+      {
+        "hex": "#3f3031",
+        "count": 31808
+      },
+      {
+        "hex": "#fccab1",
+        "count": 26816
+      },
+      {
+        "hex": "#483b3d",
+        "count": 21440
+      },
+      {
+        "hex": "#564345",
+        "count": 19072
+      },
+      {
+        "hex": "#ebe2e8",
+        "count": 18400
+      },
+      {
+        "hex": "#f5bda7",
+        "count": 17152
+      },
+      {
+        "hex": "#8d7f84",
+        "count": 16416
+      },
+      {
+        "hex": "#edae99",
+        "count": 16320
+      },
+      {
+        "hex": "#e4d6da",
+        "count": 14624
+      },
+      {
+        "hex": "#776b6d",
+        "count": 14592
+      },
+      {
+        "hex": "#c6b6bb",
+        "count": 13984
+      },
+      {
+        "hex": "#d2c3ca",
+        "count": 13952
+      },
+      {
+        "hex": "#dcd0d7",
+        "count": 13344
+      },
+      {
+        "hex": "#9e9195",
+        "count": 12992
+      },
+      {
+        "hex": "#b7acb0",
+        "count": 12832
+      },
+      {
+        "hex": "#ae9ea3",
+        "count": 12544
+      },
+      {
+        "hex": "#735d59",
+        "count": 11072
+      },
+      {
+        "hex": "#e59a87",
+        "count": 9664
+      },
+      {
+        "hex": "#5f5555",
+        "count": 9344
+      },
+      {
+        "hex": "#452422",
+        "count": 8032
+      },
+      {
+        "hex": "#c97267",
+        "count": 7552
+      },
+      {
+        "hex": "#8e7270",
+        "count": 7072
+      },
+      {
+        "hex": "#caa392",
+        "count": 6944
+      },
+      {
+        "hex": "#664743",
+        "count": 6464
+      },
+      {
+        "hex": "#d98776",
+        "count": 6432
+      },
+      {
+        "hex": "#b98d7d",
+        "count": 6240
+      },
+      {
+        "hex": "#5d3835",
+        "count": 5504
+      },
+      {
+        "hex": "#bc6258",
+        "count": 5472
+      },
+      {
+        "hex": "#5a2a2a",
+        "count": 5312
+      },
+      {
+        "hex": "#935f58",
+        "count": 5120
+      },
+      {
+        "hex": "#a58175",
+        "count": 4960
+      },
+      {
+        "hex": "#713d38",
+        "count": 4928
+      },
+      {
+        "hex": "#8c4641",
+        "count": 4768
+      },
+      {
+        "hex": "#ae7366",
+        "count": 4704
+      },
+      {
+        "hex": "#6d2d2d",
+        "count": 3520
+      },
+      {
+        "hex": "#a2534a",
+        "count": 3456
+      },
+      {
+        "hex": "#f0c6b1",
+        "count": 2528
+      },
+      {
+        "hex": "#87524b",
+        "count": 1824
+      },
+      {
+        "hex": "#9e2c2c",
+        "count": 1664
+      },
+      {
+        "hex": "#86282a",
+        "count": 1472
+      },
+      {
+        "hex": "#b52f2e",
+        "count": 1088
+      }
+    ],
+    "meanAlphaVisible": 255,
+    "edgePixels": 54850,
+    "edgeSemiPixels": 0,
+    "edgeMeanAlpha": 255,
+    "edgeMeanCoverage": 1
+  },
+  "cells": [
+    {
+      "row": 0,
+      "col": 0,
+      "empty": false,
+      "bbox": [
+        96,
+        44,
+        247,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35376,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8844,
+          "opaqueUniform": 8844,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14053,
+          "inconsistent": 2165,
+          "rate": 0.8665,
+          "opaqueBlocks": 4106,
+          "opaqueUniform": 1941,
+          "opaqueRate": 0.4727,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2211,
+          "opaqueUniform": 2211,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4605,
+          "inconsistent": 1283,
+          "rate": 0.7821,
+          "opaqueBlocks": 1545,
+          "opaqueUniform": 262,
+          "opaqueRate": 0.1696,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3143,
+          "inconsistent": 885,
+          "rate": 0.7803,
+          "opaqueBlocks": 1075,
+          "opaqueUniform": 190,
+          "opaqueRate": 0.1767,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1778,
+          "inconsistent": 502,
+          "rate": 0.7798,
+          "opaqueBlocks": 606,
+          "opaqueUniform": 104,
+          "opaqueRate": 0.1716,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 400,
+          "inconsistent": 160,
+          "rate": 0.7143,
+          "opaqueBlocks": 164,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0244,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2464,
+        "centroidX": 147.5,
+        "centroidXCount": 147.5
+      }
+    },
+    {
+      "row": 0,
+      "col": 1,
+      "empty": false,
+      "bbox": [
+        96,
+        44,
+        247,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35216,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8804,
+          "opaqueUniform": 8804,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14066,
+          "inconsistent": 2152,
+          "rate": 0.8673,
+          "opaqueBlocks": 4083,
+          "opaqueUniform": 1931,
+          "opaqueRate": 0.4729,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2201,
+          "opaqueUniform": 2201,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4614,
+          "inconsistent": 1274,
+          "rate": 0.7836,
+          "opaqueBlocks": 1533,
+          "opaqueUniform": 259,
+          "opaqueRate": 0.1689,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3155,
+          "inconsistent": 873,
+          "rate": 0.7833,
+          "opaqueBlocks": 1063,
+          "opaqueUniform": 190,
+          "opaqueRate": 0.1787,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1780,
+          "inconsistent": 500,
+          "rate": 0.7807,
+          "opaqueBlocks": 603,
+          "opaqueUniform": 103,
+          "opaqueRate": 0.1708,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 400,
+          "inconsistent": 160,
+          "rate": 0.7143,
+          "opaqueBlocks": 164,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0244,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2112,
+        "centroidX": 152.17,
+        "centroidXCount": 152.17
+      }
+    },
+    {
+      "row": 0,
+      "col": 2,
+      "empty": false,
+      "bbox": [
+        84,
+        44,
+        247,
+        451
+      ],
+      "width": 164,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35520,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8880,
+          "opaqueUniform": 8880,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14017,
+          "inconsistent": 2201,
+          "rate": 0.8643,
+          "opaqueBlocks": 4145,
+          "opaqueUniform": 1944,
+          "opaqueRate": 0.469,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2220,
+          "opaqueUniform": 2220,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4594,
+          "inconsistent": 1294,
+          "rate": 0.7802,
+          "opaqueBlocks": 1552,
+          "opaqueUniform": 258,
+          "opaqueRate": 0.1662,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3130,
+          "inconsistent": 898,
+          "rate": 0.7771,
+          "opaqueBlocks": 1087,
+          "opaqueUniform": 189,
+          "opaqueRate": 0.1739,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1776,
+          "inconsistent": 504,
+          "rate": 0.7789,
+          "opaqueBlocks": 607,
+          "opaqueUniform": 103,
+          "opaqueRate": 0.1697,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 391,
+          "inconsistent": 169,
+          "rate": 0.6982,
+          "opaqueBlocks": 173,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0231,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2208,
+        "centroidX": 157.3,
+        "centroidXCount": 157.3
+      }
+    },
+    {
+      "row": 0,
+      "col": 3,
+      "empty": false,
+      "bbox": [
+        76,
+        44,
+        247,
+        451
+      ],
+      "width": 172,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35648,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8912,
+          "opaqueUniform": 8912,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14029,
+          "inconsistent": 2189,
+          "rate": 0.865,
+          "opaqueBlocks": 4172,
+          "opaqueUniform": 1983,
+          "opaqueRate": 0.4753,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2228,
+          "opaqueUniform": 2228,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4584,
+          "inconsistent": 1304,
+          "rate": 0.7785,
+          "opaqueBlocks": 1563,
+          "opaqueUniform": 259,
+          "opaqueRate": 0.1657,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3137,
+          "inconsistent": 891,
+          "rate": 0.7788,
+          "opaqueBlocks": 1092,
+          "opaqueUniform": 201,
+          "opaqueRate": 0.1841,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1773,
+          "inconsistent": 507,
+          "rate": 0.7776,
+          "opaqueBlocks": 612,
+          "opaqueUniform": 105,
+          "opaqueRate": 0.1716,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 387,
+          "inconsistent": 173,
+          "rate": 0.6911,
+          "opaqueBlocks": 176,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.017,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2192,
+        "centroidX": 160.01,
+        "centroidXCount": 160.01
+      }
+    },
+    {
+      "row": 0,
+      "col": 4,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        247,
+        451
+      ],
+      "width": 176,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35760,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8940,
+          "opaqueUniform": 8940,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14014,
+          "inconsistent": 2204,
+          "rate": 0.8641,
+          "opaqueBlocks": 4185,
+          "opaqueUniform": 1981,
+          "opaqueRate": 0.4734,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2235,
+          "opaqueUniform": 2235,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4574,
+          "inconsistent": 1314,
+          "rate": 0.7768,
+          "opaqueBlocks": 1579,
+          "opaqueUniform": 265,
+          "opaqueRate": 0.1678,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3130,
+          "inconsistent": 898,
+          "rate": 0.7771,
+          "opaqueBlocks": 1097,
+          "opaqueUniform": 199,
+          "opaqueRate": 0.1814,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1777,
+          "inconsistent": 503,
+          "rate": 0.7794,
+          "opaqueBlocks": 614,
+          "opaqueUniform": 111,
+          "opaqueRate": 0.1808,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 387,
+          "inconsistent": 173,
+          "rate": 0.6911,
+          "opaqueBlocks": 177,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0226,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2176,
+        "centroidX": 162.38,
+        "centroidXCount": 162.38
+      }
+    },
+    {
+      "row": 0,
+      "col": 5,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        247,
+        451
+      ],
+      "width": 176,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36016,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9004,
+          "opaqueUniform": 9004,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14023,
+          "inconsistent": 2195,
+          "rate": 0.8647,
+          "opaqueBlocks": 4210,
+          "opaqueUniform": 2015,
+          "opaqueRate": 0.4786,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2251,
+          "opaqueUniform": 2251,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4571,
+          "inconsistent": 1317,
+          "rate": 0.7763,
+          "opaqueBlocks": 1591,
+          "opaqueUniform": 274,
+          "opaqueRate": 0.1722,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3135,
+          "inconsistent": 893,
+          "rate": 0.7783,
+          "opaqueBlocks": 1097,
+          "opaqueUniform": 204,
+          "opaqueRate": 0.186,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1768,
+          "inconsistent": 512,
+          "rate": 0.7754,
+          "opaqueBlocks": 624,
+          "opaqueUniform": 112,
+          "opaqueRate": 0.1795,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 386,
+          "inconsistent": 174,
+          "rate": 0.6893,
+          "opaqueBlocks": 178,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0225,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2336,
+        "centroidX": 156.95,
+        "centroidXCount": 156.95
+      }
+    },
+    {
+      "row": 0,
+      "col": 6,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        247,
+        451
+      ],
+      "width": 176,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36288,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9072,
+          "opaqueUniform": 9072,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14007,
+          "inconsistent": 2211,
+          "rate": 0.8637,
+          "opaqueBlocks": 4243,
+          "opaqueUniform": 2032,
+          "opaqueRate": 0.4789,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2268,
+          "opaqueUniform": 2268,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4557,
+          "inconsistent": 1331,
+          "rate": 0.7739,
+          "opaqueBlocks": 1607,
+          "opaqueUniform": 276,
+          "opaqueRate": 0.1717,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3129,
+          "inconsistent": 899,
+          "rate": 0.7768,
+          "opaqueBlocks": 1106,
+          "opaqueUniform": 207,
+          "opaqueRate": 0.1872,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1775,
+          "inconsistent": 505,
+          "rate": 0.7785,
+          "opaqueBlocks": 622,
+          "opaqueUniform": 117,
+          "opaqueRate": 0.1881,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 389,
+          "inconsistent": 171,
+          "rate": 0.6946,
+          "opaqueBlocks": 175,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0229,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2672,
+        "centroidX": 151.3,
+        "centroidXCount": 151.3
+      }
+    },
+    {
+      "row": 0,
+      "col": 7,
+      "empty": false,
+      "bbox": [
+        76,
+        44,
+        247,
+        451
+      ],
+      "width": 172,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36720,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9180,
+          "opaqueUniform": 9180,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13977,
+          "inconsistent": 2241,
+          "rate": 0.8618,
+          "opaqueBlocks": 4297,
+          "opaqueUniform": 2056,
+          "opaqueRate": 0.4785,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2295,
+          "opaqueUniform": 2295,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4567,
+          "inconsistent": 1321,
+          "rate": 0.7756,
+          "opaqueBlocks": 1618,
+          "opaqueUniform": 297,
+          "opaqueRate": 0.1836,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3110,
+          "inconsistent": 918,
+          "rate": 0.7721,
+          "opaqueBlocks": 1133,
+          "opaqueUniform": 215,
+          "opaqueRate": 0.1898,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1761,
+          "inconsistent": 519,
+          "rate": 0.7724,
+          "opaqueBlocks": 634,
+          "opaqueUniform": 115,
+          "opaqueRate": 0.1814,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 385,
+          "inconsistent": 175,
+          "rate": 0.6875,
+          "opaqueBlocks": 178,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.0169,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2912,
+        "centroidX": 147.19,
+        "centroidXCount": 147.19
+      }
+    },
+    {
+      "row": 0,
+      "col": 8,
+      "empty": false,
+      "bbox": [
+        84,
+        44,
+        247,
+        451
+      ],
+      "width": 164,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36944,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9236,
+          "opaqueUniform": 9236,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13961,
+          "inconsistent": 2257,
+          "rate": 0.8608,
+          "opaqueBlocks": 4324,
+          "opaqueUniform": 2067,
+          "opaqueRate": 0.478,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2309,
+          "opaqueUniform": 2309,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4559,
+          "inconsistent": 1329,
+          "rate": 0.7743,
+          "opaqueBlocks": 1619,
+          "opaqueUniform": 290,
+          "opaqueRate": 0.1791,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3107,
+          "inconsistent": 921,
+          "rate": 0.7714,
+          "opaqueBlocks": 1136,
+          "opaqueUniform": 215,
+          "opaqueRate": 0.1893,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1767,
+          "inconsistent": 513,
+          "rate": 0.775,
+          "opaqueBlocks": 634,
+          "opaqueUniform": 121,
+          "opaqueRate": 0.1909,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 388,
+          "inconsistent": 172,
+          "rate": 0.6929,
+          "opaqueBlocks": 177,
+          "opaqueUniform": 5,
+          "opaqueRate": 0.0282,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2688,
+        "centroidX": 144.83,
+        "centroidXCount": 144.83
+      }
+    },
+    {
+      "row": 0,
+      "col": 9,
+      "empty": false,
+      "bbox": [
+        96,
+        44,
+        247,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36656,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9164,
+          "opaqueUniform": 9164,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14011,
+          "inconsistent": 2207,
+          "rate": 0.8639,
+          "opaqueBlocks": 4281,
+          "opaqueUniform": 2074,
+          "opaqueRate": 0.4845,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2291,
+          "opaqueUniform": 2291,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4578,
+          "inconsistent": 1310,
+          "rate": 0.7775,
+          "opaqueBlocks": 1610,
+          "opaqueUniform": 300,
+          "opaqueRate": 0.1863,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3125,
+          "inconsistent": 903,
+          "rate": 0.7758,
+          "opaqueBlocks": 1118,
+          "opaqueUniform": 215,
+          "opaqueRate": 0.1923,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1770,
+          "inconsistent": 510,
+          "rate": 0.7763,
+          "opaqueBlocks": 634,
+          "opaqueUniform": 124,
+          "opaqueRate": 0.1956,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 390,
+          "inconsistent": 170,
+          "rate": 0.6964,
+          "opaqueBlocks": 175,
+          "opaqueUniform": 5,
+          "opaqueRate": 0.0286,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2112,
+        "centroidX": 142.83,
+        "centroidXCount": 142.83
+      }
+    },
+    {
+      "row": 0,
+      "col": 10,
+      "empty": false,
+      "bbox": [
+        96,
+        44,
+        247,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36576,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9144,
+          "opaqueUniform": 9144,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14028,
+          "inconsistent": 2190,
+          "rate": 0.865,
+          "opaqueBlocks": 4239,
+          "opaqueUniform": 2049,
+          "opaqueRate": 0.4834,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2286,
+          "opaqueUniform": 2286,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4568,
+          "inconsistent": 1320,
+          "rate": 0.7758,
+          "opaqueBlocks": 1614,
+          "opaqueUniform": 294,
+          "opaqueRate": 0.1822,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3141,
+          "inconsistent": 887,
+          "rate": 0.7798,
+          "opaqueBlocks": 1102,
+          "opaqueUniform": 215,
+          "opaqueRate": 0.1951,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1771,
+          "inconsistent": 509,
+          "rate": 0.7768,
+          "opaqueBlocks": 624,
+          "opaqueUniform": 115,
+          "opaqueRate": 0.1843,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 390,
+          "inconsistent": 170,
+          "rate": 0.6964,
+          "opaqueBlocks": 174,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.023,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1744,
+        "centroidX": 142.53,
+        "centroidXCount": 142.53
+      }
+    },
+    {
+      "row": 0,
+      "col": 11,
+      "empty": false,
+      "bbox": [
+        96,
+        44,
+        247,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36176,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9044,
+          "opaqueUniform": 9044,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14027,
+          "inconsistent": 2191,
+          "rate": 0.8649,
+          "opaqueBlocks": 4211,
+          "opaqueUniform": 2020,
+          "opaqueRate": 0.4797,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2261,
+          "opaqueUniform": 2261,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4579,
+          "inconsistent": 1309,
+          "rate": 0.7777,
+          "opaqueBlocks": 1579,
+          "opaqueUniform": 270,
+          "opaqueRate": 0.171,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3140,
+          "inconsistent": 888,
+          "rate": 0.7795,
+          "opaqueBlocks": 1097,
+          "opaqueUniform": 209,
+          "opaqueRate": 0.1905,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1775,
+          "inconsistent": 505,
+          "rate": 0.7785,
+          "opaqueBlocks": 615,
+          "opaqueUniform": 110,
+          "opaqueRate": 0.1789,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 392,
+          "inconsistent": 168,
+          "rate": 0.7,
+          "opaqueBlocks": 172,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0233,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1536,
+        "centroidX": 144.46,
+        "centroidXCount": 144.46
+      }
+    },
+    {
+      "row": 0,
+      "col": 12,
+      "empty": false,
+      "bbox": [
+        96,
+        44,
+        247,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35888,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8972,
+          "opaqueUniform": 8972,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14058,
+          "inconsistent": 2160,
+          "rate": 0.8668,
+          "opaqueBlocks": 4168,
+          "opaqueUniform": 2008,
+          "opaqueRate": 0.4818,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2243,
+          "opaqueUniform": 2243,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4600,
+          "inconsistent": 1288,
+          "rate": 0.7813,
+          "opaqueBlocks": 1557,
+          "opaqueUniform": 269,
+          "opaqueRate": 0.1728,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3151,
+          "inconsistent": 877,
+          "rate": 0.7823,
+          "opaqueBlocks": 1084,
+          "opaqueUniform": 207,
+          "opaqueRate": 0.191,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1779,
+          "inconsistent": 501,
+          "rate": 0.7803,
+          "opaqueBlocks": 614,
+          "opaqueUniform": 113,
+          "opaqueRate": 0.184,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 393,
+          "inconsistent": 167,
+          "rate": 0.7018,
+          "opaqueBlocks": 170,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.0176,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1472,
+        "centroidX": 146.89,
+        "centroidXCount": 146.89
+      }
+    },
+    {
+      "row": 0,
+      "col": 13,
+      "empty": false,
+      "bbox": [
+        96,
+        44,
+        247,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35328,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8832,
+          "opaqueUniform": 8832,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14074,
+          "inconsistent": 2144,
+          "rate": 0.8678,
+          "opaqueBlocks": 4104,
+          "opaqueUniform": 1960,
+          "opaqueRate": 0.4776,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2208,
+          "opaqueUniform": 2208,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4606,
+          "inconsistent": 1282,
+          "rate": 0.7823,
+          "opaqueBlocks": 1531,
+          "opaqueUniform": 249,
+          "opaqueRate": 0.1626,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3162,
+          "inconsistent": 866,
+          "rate": 0.785,
+          "opaqueBlocks": 1062,
+          "opaqueUniform": 196,
+          "opaqueRate": 0.1846,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1786,
+          "inconsistent": 494,
+          "rate": 0.7833,
+          "opaqueBlocks": 604,
+          "opaqueUniform": 110,
+          "opaqueRate": 0.1821,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 395,
+          "inconsistent": 165,
+          "rate": 0.7054,
+          "opaqueBlocks": 168,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.0179,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1456,
+        "centroidX": 147.83,
+        "centroidXCount": 147.83
+      }
+    },
+    {
+      "row": 0,
+      "col": 14,
+      "empty": false,
+      "bbox": [
+        96,
+        44,
+        247,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35168,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8792,
+          "opaqueUniform": 8792,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14113,
+          "inconsistent": 2105,
+          "rate": 0.8702,
+          "opaqueBlocks": 4073,
+          "opaqueUniform": 1968,
+          "opaqueRate": 0.4832,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2198,
+          "opaqueUniform": 2198,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4622,
+          "inconsistent": 1266,
+          "rate": 0.785,
+          "opaqueBlocks": 1523,
+          "opaqueUniform": 257,
+          "opaqueRate": 0.1687,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3172,
+          "inconsistent": 856,
+          "rate": 0.7875,
+          "opaqueBlocks": 1055,
+          "opaqueUniform": 199,
+          "opaqueRate": 0.1886,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1786,
+          "inconsistent": 494,
+          "rate": 0.7833,
+          "opaqueBlocks": 599,
+          "opaqueUniform": 105,
+          "opaqueRate": 0.1753,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 394,
+          "inconsistent": 166,
+          "rate": 0.7036,
+          "opaqueBlocks": 169,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.0178,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1472,
+        "centroidX": 146.89,
+        "centroidXCount": 146.89
+      }
+    },
+    {
+      "row": 0,
+      "col": 15,
+      "empty": false,
+      "bbox": [
+        96,
+        44,
+        247,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 34544,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8636,
+          "opaqueUniform": 8636,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14111,
+          "inconsistent": 2107,
+          "rate": 0.8701,
+          "opaqueBlocks": 4018,
+          "opaqueUniform": 1911,
+          "opaqueRate": 0.4756,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2159,
+          "opaqueUniform": 2159,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4620,
+          "inconsistent": 1268,
+          "rate": 0.7846,
+          "opaqueBlocks": 1510,
+          "opaqueUniform": 242,
+          "opaqueRate": 0.1603,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3176,
+          "inconsistent": 852,
+          "rate": 0.7885,
+          "opaqueBlocks": 1043,
+          "opaqueUniform": 191,
+          "opaqueRate": 0.1831,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1793,
+          "inconsistent": 487,
+          "rate": 0.7864,
+          "opaqueBlocks": 586,
+          "opaqueUniform": 99,
+          "opaqueRate": 0.1689,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 399,
+          "inconsistent": 161,
+          "rate": 0.7125,
+          "opaqueBlocks": 164,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.0183,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1680,
+        "centroidX": 147.21,
+        "centroidXCount": 147.21
+      }
+    },
+    {
+      "row": 0,
+      "col": 16,
+      "empty": false,
+      "bbox": [
+        96,
+        44,
+        247,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 34672,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8668,
+          "opaqueUniform": 8668,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14074,
+          "inconsistent": 2144,
+          "rate": 0.8678,
+          "opaqueBlocks": 4022,
+          "opaqueUniform": 1878,
+          "opaqueRate": 0.4669,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2167,
+          "opaqueUniform": 2167,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4602,
+          "inconsistent": 1286,
+          "rate": 0.7816,
+          "opaqueBlocks": 1524,
+          "opaqueUniform": 238,
+          "opaqueRate": 0.1562,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3153,
+          "inconsistent": 875,
+          "rate": 0.7828,
+          "opaqueBlocks": 1048,
+          "opaqueUniform": 173,
+          "opaqueRate": 0.1651,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1790,
+          "inconsistent": 490,
+          "rate": 0.7851,
+          "opaqueBlocks": 589,
+          "opaqueUniform": 99,
+          "opaqueRate": 0.1681,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 396,
+          "inconsistent": 164,
+          "rate": 0.7071,
+          "opaqueBlocks": 167,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.018,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1936,
+        "centroidX": 149.04,
+        "centroidXCount": 149.04
+      }
+    },
+    {
+      "row": 1,
+      "col": 0,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        223,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35376,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8844,
+          "opaqueUniform": 8844,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14028,
+          "inconsistent": 2190,
+          "rate": 0.865,
+          "opaqueBlocks": 4121,
+          "opaqueUniform": 1931,
+          "opaqueRate": 0.4686,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2211,
+          "opaqueUniform": 2211,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4605,
+          "inconsistent": 1283,
+          "rate": 0.7821,
+          "opaqueBlocks": 1545,
+          "opaqueUniform": 262,
+          "opaqueRate": 0.1696,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3134,
+          "inconsistent": 894,
+          "rate": 0.7781,
+          "opaqueBlocks": 1077,
+          "opaqueUniform": 183,
+          "opaqueRate": 0.1699,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1778,
+          "inconsistent": 502,
+          "rate": 0.7798,
+          "opaqueBlocks": 606,
+          "opaqueUniform": 104,
+          "opaqueRate": 0.1716,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 400,
+          "inconsistent": 160,
+          "rate": 0.7143,
+          "opaqueBlocks": 164,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0244,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2464,
+        "centroidX": 171.5,
+        "centroidXCount": 171.5
+      }
+    },
+    {
+      "row": 1,
+      "col": 1,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        223,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35216,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8804,
+          "opaqueUniform": 8804,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14048,
+          "inconsistent": 2170,
+          "rate": 0.8662,
+          "opaqueBlocks": 4102,
+          "opaqueUniform": 1932,
+          "opaqueRate": 0.471,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2201,
+          "opaqueUniform": 2201,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4614,
+          "inconsistent": 1274,
+          "rate": 0.7836,
+          "opaqueBlocks": 1533,
+          "opaqueUniform": 259,
+          "opaqueRate": 0.1689,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3143,
+          "inconsistent": 885,
+          "rate": 0.7803,
+          "opaqueBlocks": 1067,
+          "opaqueUniform": 182,
+          "opaqueRate": 0.1706,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1780,
+          "inconsistent": 500,
+          "rate": 0.7807,
+          "opaqueBlocks": 603,
+          "opaqueUniform": 103,
+          "opaqueRate": 0.1708,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 400,
+          "inconsistent": 160,
+          "rate": 0.7143,
+          "opaqueBlocks": 164,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0244,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2112,
+        "centroidX": 166.83,
+        "centroidXCount": 166.83
+      }
+    },
+    {
+      "row": 1,
+      "col": 2,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        235,
+        451
+      ],
+      "width": 164,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35520,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8880,
+          "opaqueUniform": 8880,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13973,
+          "inconsistent": 2245,
+          "rate": 0.8616,
+          "opaqueBlocks": 4153,
+          "opaqueUniform": 1908,
+          "opaqueRate": 0.4594,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2220,
+          "opaqueUniform": 2220,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4594,
+          "inconsistent": 1294,
+          "rate": 0.7802,
+          "opaqueBlocks": 1552,
+          "opaqueUniform": 258,
+          "opaqueRate": 0.1662,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3108,
+          "inconsistent": 920,
+          "rate": 0.7716,
+          "opaqueBlocks": 1098,
+          "opaqueUniform": 178,
+          "opaqueRate": 0.1621,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1776,
+          "inconsistent": 504,
+          "rate": 0.7789,
+          "opaqueBlocks": 607,
+          "opaqueUniform": 103,
+          "opaqueRate": 0.1697,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 391,
+          "inconsistent": 169,
+          "rate": 0.6982,
+          "opaqueBlocks": 173,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0231,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2208,
+        "centroidX": 161.7,
+        "centroidXCount": 161.7
+      }
+    },
+    {
+      "row": 1,
+      "col": 3,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        243,
+        451
+      ],
+      "width": 172,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35648,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8912,
+          "opaqueUniform": 8912,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13983,
+          "inconsistent": 2235,
+          "rate": 0.8622,
+          "opaqueBlocks": 4165,
+          "opaqueUniform": 1930,
+          "opaqueRate": 0.4634,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2228,
+          "opaqueUniform": 2228,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4584,
+          "inconsistent": 1304,
+          "rate": 0.7785,
+          "opaqueBlocks": 1563,
+          "opaqueUniform": 259,
+          "opaqueRate": 0.1657,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3104,
+          "inconsistent": 924,
+          "rate": 0.7706,
+          "opaqueBlocks": 1105,
+          "opaqueUniform": 181,
+          "opaqueRate": 0.1638,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1773,
+          "inconsistent": 507,
+          "rate": 0.7776,
+          "opaqueBlocks": 612,
+          "opaqueUniform": 105,
+          "opaqueRate": 0.1716,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 387,
+          "inconsistent": 173,
+          "rate": 0.6911,
+          "opaqueBlocks": 176,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.017,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2192,
+        "centroidX": 158.99,
+        "centroidXCount": 158.99
+      }
+    },
+    {
+      "row": 1,
+      "col": 4,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        247,
+        451
+      ],
+      "width": 176,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35760,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8940,
+          "opaqueUniform": 8940,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13968,
+          "inconsistent": 2250,
+          "rate": 0.8613,
+          "opaqueBlocks": 4190,
+          "opaqueUniform": 1940,
+          "opaqueRate": 0.463,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2235,
+          "opaqueUniform": 2235,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4574,
+          "inconsistent": 1314,
+          "rate": 0.7768,
+          "opaqueBlocks": 1579,
+          "opaqueUniform": 265,
+          "opaqueRate": 0.1678,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3099,
+          "inconsistent": 929,
+          "rate": 0.7694,
+          "opaqueBlocks": 1112,
+          "opaqueUniform": 183,
+          "opaqueRate": 0.1646,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1777,
+          "inconsistent": 503,
+          "rate": 0.7794,
+          "opaqueBlocks": 614,
+          "opaqueUniform": 111,
+          "opaqueRate": 0.1808,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 387,
+          "inconsistent": 173,
+          "rate": 0.6911,
+          "opaqueBlocks": 177,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0226,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2176,
+        "centroidX": 156.62,
+        "centroidXCount": 156.62
+      }
+    },
+    {
+      "row": 1,
+      "col": 5,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        247,
+        451
+      ],
+      "width": 176,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36016,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9004,
+          "opaqueUniform": 9004,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13982,
+          "inconsistent": 2236,
+          "rate": 0.8621,
+          "opaqueBlocks": 4207,
+          "opaqueUniform": 1971,
+          "opaqueRate": 0.4685,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2251,
+          "opaqueUniform": 2251,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4571,
+          "inconsistent": 1317,
+          "rate": 0.7763,
+          "opaqueBlocks": 1591,
+          "opaqueUniform": 274,
+          "opaqueRate": 0.1722,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3103,
+          "inconsistent": 925,
+          "rate": 0.7704,
+          "opaqueBlocks": 1110,
+          "opaqueUniform": 185,
+          "opaqueRate": 0.1667,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1768,
+          "inconsistent": 512,
+          "rate": 0.7754,
+          "opaqueBlocks": 624,
+          "opaqueUniform": 112,
+          "opaqueRate": 0.1795,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 386,
+          "inconsistent": 174,
+          "rate": 0.6893,
+          "opaqueBlocks": 178,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0225,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2336,
+        "centroidX": 162.05,
+        "centroidXCount": 162.05
+      }
+    },
+    {
+      "row": 1,
+      "col": 6,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        247,
+        451
+      ],
+      "width": 176,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36288,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9072,
+          "opaqueUniform": 9072,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13970,
+          "inconsistent": 2248,
+          "rate": 0.8614,
+          "opaqueBlocks": 4262,
+          "opaqueUniform": 2014,
+          "opaqueRate": 0.4725,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2268,
+          "opaqueUniform": 2268,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4557,
+          "inconsistent": 1331,
+          "rate": 0.7739,
+          "opaqueBlocks": 1607,
+          "opaqueUniform": 276,
+          "opaqueRate": 0.1717,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3093,
+          "inconsistent": 935,
+          "rate": 0.7679,
+          "opaqueBlocks": 1125,
+          "opaqueUniform": 190,
+          "opaqueRate": 0.1689,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1775,
+          "inconsistent": 505,
+          "rate": 0.7785,
+          "opaqueBlocks": 622,
+          "opaqueUniform": 117,
+          "opaqueRate": 0.1881,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 389,
+          "inconsistent": 171,
+          "rate": 0.6946,
+          "opaqueBlocks": 175,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0229,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2672,
+        "centroidX": 167.7,
+        "centroidXCount": 167.7
+      }
+    },
+    {
+      "row": 1,
+      "col": 7,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        243,
+        451
+      ],
+      "width": 172,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36720,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9180,
+          "opaqueUniform": 9180,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13979,
+          "inconsistent": 2239,
+          "rate": 0.8619,
+          "opaqueBlocks": 4284,
+          "opaqueUniform": 2045,
+          "opaqueRate": 0.4774,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2295,
+          "opaqueUniform": 2295,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4567,
+          "inconsistent": 1321,
+          "rate": 0.7756,
+          "opaqueBlocks": 1618,
+          "opaqueUniform": 297,
+          "opaqueRate": 0.1836,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3100,
+          "inconsistent": 928,
+          "rate": 0.7696,
+          "opaqueBlocks": 1134,
+          "opaqueUniform": 206,
+          "opaqueRate": 0.1817,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1761,
+          "inconsistent": 519,
+          "rate": 0.7724,
+          "opaqueBlocks": 634,
+          "opaqueUniform": 115,
+          "opaqueRate": 0.1814,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 385,
+          "inconsistent": 175,
+          "rate": 0.6875,
+          "opaqueBlocks": 178,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.0169,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2912,
+        "centroidX": 171.81,
+        "centroidXCount": 171.81
+      }
+    },
+    {
+      "row": 1,
+      "col": 8,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        235,
+        451
+      ],
+      "width": 164,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36944,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9236,
+          "opaqueUniform": 9236,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13951,
+          "inconsistent": 2267,
+          "rate": 0.8602,
+          "opaqueBlocks": 4309,
+          "opaqueUniform": 2042,
+          "opaqueRate": 0.4739,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2309,
+          "opaqueUniform": 2309,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4559,
+          "inconsistent": 1329,
+          "rate": 0.7743,
+          "opaqueBlocks": 1619,
+          "opaqueUniform": 290,
+          "opaqueRate": 0.1791,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3101,
+          "inconsistent": 927,
+          "rate": 0.7699,
+          "opaqueBlocks": 1126,
+          "opaqueUniform": 199,
+          "opaqueRate": 0.1767,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1767,
+          "inconsistent": 513,
+          "rate": 0.775,
+          "opaqueBlocks": 634,
+          "opaqueUniform": 121,
+          "opaqueRate": 0.1909,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 388,
+          "inconsistent": 172,
+          "rate": 0.6929,
+          "opaqueBlocks": 177,
+          "opaqueUniform": 5,
+          "opaqueRate": 0.0282,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2688,
+        "centroidX": 174.17,
+        "centroidXCount": 174.17
+      }
+    },
+    {
+      "row": 1,
+      "col": 9,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        223,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36656,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9164,
+          "opaqueUniform": 9164,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13970,
+          "inconsistent": 2248,
+          "rate": 0.8614,
+          "opaqueBlocks": 4285,
+          "opaqueUniform": 2037,
+          "opaqueRate": 0.4754,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2291,
+          "opaqueUniform": 2291,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4578,
+          "inconsistent": 1310,
+          "rate": 0.7775,
+          "opaqueBlocks": 1610,
+          "opaqueUniform": 300,
+          "opaqueRate": 0.1863,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3110,
+          "inconsistent": 918,
+          "rate": 0.7721,
+          "opaqueBlocks": 1124,
+          "opaqueUniform": 206,
+          "opaqueRate": 0.1833,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1770,
+          "inconsistent": 510,
+          "rate": 0.7763,
+          "opaqueBlocks": 634,
+          "opaqueUniform": 124,
+          "opaqueRate": 0.1956,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 390,
+          "inconsistent": 170,
+          "rate": 0.6964,
+          "opaqueBlocks": 175,
+          "opaqueUniform": 5,
+          "opaqueRate": 0.0286,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 2112,
+        "centroidX": 176.17,
+        "centroidXCount": 176.17
+      }
+    },
+    {
+      "row": 1,
+      "col": 10,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        223,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36576,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9144,
+          "opaqueUniform": 9144,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13958,
+          "inconsistent": 2260,
+          "rate": 0.8606,
+          "opaqueBlocks": 4266,
+          "opaqueUniform": 2006,
+          "opaqueRate": 0.4702,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2286,
+          "opaqueUniform": 2286,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4568,
+          "inconsistent": 1320,
+          "rate": 0.7758,
+          "opaqueBlocks": 1614,
+          "opaqueUniform": 294,
+          "opaqueRate": 0.1822,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3104,
+          "inconsistent": 924,
+          "rate": 0.7706,
+          "opaqueBlocks": 1121,
+          "opaqueUniform": 197,
+          "opaqueRate": 0.1757,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1771,
+          "inconsistent": 509,
+          "rate": 0.7768,
+          "opaqueBlocks": 624,
+          "opaqueUniform": 115,
+          "opaqueRate": 0.1843,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 390,
+          "inconsistent": 170,
+          "rate": 0.6964,
+          "opaqueBlocks": 174,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.023,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1744,
+        "centroidX": 176.47,
+        "centroidXCount": 176.47
+      }
+    },
+    {
+      "row": 1,
+      "col": 11,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        223,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 36176,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 9044,
+          "opaqueUniform": 9044,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13959,
+          "inconsistent": 2259,
+          "rate": 0.8607,
+          "opaqueBlocks": 4211,
+          "opaqueUniform": 1952,
+          "opaqueRate": 0.4635,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2261,
+          "opaqueUniform": 2261,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4579,
+          "inconsistent": 1309,
+          "rate": 0.7777,
+          "opaqueBlocks": 1579,
+          "opaqueUniform": 270,
+          "opaqueRate": 0.171,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3102,
+          "inconsistent": 926,
+          "rate": 0.7701,
+          "opaqueBlocks": 1108,
+          "opaqueUniform": 182,
+          "opaqueRate": 0.1643,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1775,
+          "inconsistent": 505,
+          "rate": 0.7785,
+          "opaqueBlocks": 615,
+          "opaqueUniform": 110,
+          "opaqueRate": 0.1789,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 392,
+          "inconsistent": 168,
+          "rate": 0.7,
+          "opaqueBlocks": 172,
+          "opaqueUniform": 4,
+          "opaqueRate": 0.0233,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1536,
+        "centroidX": 174.54,
+        "centroidXCount": 174.54
+      }
+    },
+    {
+      "row": 1,
+      "col": 12,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        223,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35888,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8972,
+          "opaqueUniform": 8972,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 13989,
+          "inconsistent": 2229,
+          "rate": 0.8626,
+          "opaqueBlocks": 4169,
+          "opaqueUniform": 1940,
+          "opaqueRate": 0.4653,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2243,
+          "opaqueUniform": 2243,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4600,
+          "inconsistent": 1288,
+          "rate": 0.7813,
+          "opaqueBlocks": 1557,
+          "opaqueUniform": 269,
+          "opaqueRate": 0.1728,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3114,
+          "inconsistent": 914,
+          "rate": 0.7731,
+          "opaqueBlocks": 1095,
+          "opaqueUniform": 181,
+          "opaqueRate": 0.1653,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1779,
+          "inconsistent": 501,
+          "rate": 0.7803,
+          "opaqueBlocks": 614,
+          "opaqueUniform": 113,
+          "opaqueRate": 0.184,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 393,
+          "inconsistent": 167,
+          "rate": 0.7018,
+          "opaqueBlocks": 170,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.0176,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1472,
+        "centroidX": 172.11,
+        "centroidXCount": 172.11
+      }
+    },
+    {
+      "row": 1,
+      "col": 13,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        223,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35328,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8832,
+          "opaqueUniform": 8832,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14017,
+          "inconsistent": 2201,
+          "rate": 0.8643,
+          "opaqueBlocks": 4102,
+          "opaqueUniform": 1901,
+          "opaqueRate": 0.4634,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2208,
+          "opaqueUniform": 2208,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4606,
+          "inconsistent": 1282,
+          "rate": 0.7823,
+          "opaqueBlocks": 1531,
+          "opaqueUniform": 249,
+          "opaqueRate": 0.1626,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3127,
+          "inconsistent": 901,
+          "rate": 0.7763,
+          "opaqueBlocks": 1074,
+          "opaqueUniform": 173,
+          "opaqueRate": 0.1611,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1786,
+          "inconsistent": 494,
+          "rate": 0.7833,
+          "opaqueBlocks": 604,
+          "opaqueUniform": 110,
+          "opaqueRate": 0.1821,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 395,
+          "inconsistent": 165,
+          "rate": 0.7054,
+          "opaqueBlocks": 168,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.0179,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1456,
+        "centroidX": 171.17,
+        "centroidXCount": 171.17
+      }
+    },
+    {
+      "row": 1,
+      "col": 14,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        223,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 35168,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8792,
+          "opaqueUniform": 8792,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14033,
+          "inconsistent": 2185,
+          "rate": 0.8653,
+          "opaqueBlocks": 4084,
+          "opaqueUniform": 1899,
+          "opaqueRate": 0.465,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2198,
+          "opaqueUniform": 2198,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4622,
+          "inconsistent": 1266,
+          "rate": 0.785,
+          "opaqueBlocks": 1523,
+          "opaqueUniform": 257,
+          "opaqueRate": 0.1687,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3121,
+          "inconsistent": 907,
+          "rate": 0.7748,
+          "opaqueBlocks": 1077,
+          "opaqueUniform": 170,
+          "opaqueRate": 0.1578,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1786,
+          "inconsistent": 494,
+          "rate": 0.7833,
+          "opaqueBlocks": 599,
+          "opaqueUniform": 105,
+          "opaqueRate": 0.1753,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 394,
+          "inconsistent": 166,
+          "rate": 0.7036,
+          "opaqueBlocks": 169,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.0178,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1472,
+        "centroidX": 172.11,
+        "centroidXCount": 172.11
+      }
+    },
+    {
+      "row": 1,
+      "col": 15,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        223,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 34544,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8636,
+          "opaqueUniform": 8636,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14063,
+          "inconsistent": 2155,
+          "rate": 0.8671,
+          "opaqueBlocks": 4014,
+          "opaqueUniform": 1859,
+          "opaqueRate": 0.4631,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2159,
+          "opaqueUniform": 2159,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4620,
+          "inconsistent": 1268,
+          "rate": 0.7846,
+          "opaqueBlocks": 1510,
+          "opaqueUniform": 242,
+          "opaqueRate": 0.1603,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3140,
+          "inconsistent": 888,
+          "rate": 0.7795,
+          "opaqueBlocks": 1058,
+          "opaqueUniform": 170,
+          "opaqueRate": 0.1607,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1793,
+          "inconsistent": 487,
+          "rate": 0.7864,
+          "opaqueBlocks": 586,
+          "opaqueUniform": 99,
+          "opaqueRate": 0.1689,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 399,
+          "inconsistent": 161,
+          "rate": 0.7125,
+          "opaqueBlocks": 164,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.0183,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1680,
+        "centroidX": 171.79,
+        "centroidXCount": 171.79
+      }
+    },
+    {
+      "row": 1,
+      "col": 16,
+      "empty": false,
+      "bbox": [
+        72,
+        44,
+        223,
+        451
+      ],
+      "width": 152,
+      "height": 408,
+      "footY": 451,
+      "bottomEdge": 452,
+      "groundDeviation": 0,
+      "opaquePixels": 34672,
+      "semiPixels": 0,
+      "meanAlpha": 255,
+      "blocks": {
+        "k2": {
+          "k": 2,
+          "blocks": 36800,
+          "uniform": 36800,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 8668,
+          "opaqueUniform": 8668,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k3": {
+          "k": 3,
+          "blocks": 16218,
+          "uniform": 14052,
+          "inconsistent": 2166,
+          "rate": 0.8664,
+          "opaqueBlocks": 4045,
+          "opaqueUniform": 1879,
+          "opaqueRate": 0.4645,
+          "coveredW": 318,
+          "coveredH": 459,
+          "leftoverW": 2,
+          "leftoverH": 1
+        },
+        "k4": {
+          "k": 4,
+          "blocks": 9200,
+          "uniform": 9200,
+          "inconsistent": 0,
+          "rate": 1,
+          "opaqueBlocks": 2167,
+          "opaqueUniform": 2167,
+          "opaqueRate": 1,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k5": {
+          "k": 5,
+          "blocks": 5888,
+          "uniform": 4602,
+          "inconsistent": 1286,
+          "rate": 0.7816,
+          "opaqueBlocks": 1524,
+          "opaqueUniform": 238,
+          "opaqueRate": 0.1562,
+          "coveredW": 320,
+          "coveredH": 460,
+          "leftoverW": 0,
+          "leftoverH": 0
+        },
+        "k6": {
+          "k": 6,
+          "blocks": 4028,
+          "uniform": 3147,
+          "inconsistent": 881,
+          "rate": 0.7813,
+          "opaqueBlocks": 1055,
+          "opaqueUniform": 174,
+          "opaqueRate": 0.1649,
+          "coveredW": 318,
+          "coveredH": 456,
+          "leftoverW": 2,
+          "leftoverH": 4
+        },
+        "k8": {
+          "k": 8,
+          "blocks": 2280,
+          "uniform": 1790,
+          "inconsistent": 490,
+          "rate": 0.7851,
+          "opaqueBlocks": 589,
+          "opaqueUniform": 99,
+          "opaqueRate": 0.1681,
+          "coveredW": 320,
+          "coveredH": 456,
+          "leftoverW": 0,
+          "leftoverH": 4
+        },
+        "k16": {
+          "k": 16,
+          "blocks": 560,
+          "uniform": 396,
+          "inconsistent": 164,
+          "rate": 0.7071,
+          "opaqueBlocks": 167,
+          "opaqueUniform": 3,
+          "opaqueRate": 0.018,
+          "coveredW": 320,
+          "coveredH": 448,
+          "leftoverW": 0,
+          "leftoverH": 12
+        }
+      },
+      "band": {
+        "topY": 428,
+        "bottomY": 451,
+        "rows": 24,
+        "pixels": 1936,
+        "centroidX": 169.96,
+        "centroidXCount": 169.96
+      }
+    }
+  ],
+  "rows": [
+    {
+      "row": 0,
+      "frameCols": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "frames": [
+        {
+          "col": 0,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            96,
+            44,
+            247,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 147.5,
+          "centroidXCount": 147.5,
+          "opaquePixels": 35376,
+          "semiPixels": 0
+        },
+        {
+          "col": 1,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            96,
+            44,
+            247,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 152.17,
+          "centroidXCount": 152.17,
+          "opaquePixels": 35216,
+          "semiPixels": 0
+        },
+        {
+          "col": 2,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            84,
+            44,
+            247,
+            451
+          ],
+          "width": 164,
+          "height": 408,
+          "centroidX": 157.3,
+          "centroidXCount": 157.3,
+          "opaquePixels": 35520,
+          "semiPixels": 0
+        },
+        {
+          "col": 3,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            76,
+            44,
+            247,
+            451
+          ],
+          "width": 172,
+          "height": 408,
+          "centroidX": 160.01,
+          "centroidXCount": 160.01,
+          "opaquePixels": 35648,
+          "semiPixels": 0
+        },
+        {
+          "col": 4,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            247,
+            451
+          ],
+          "width": 176,
+          "height": 408,
+          "centroidX": 162.38,
+          "centroidXCount": 162.38,
+          "opaquePixels": 35760,
+          "semiPixels": 0
+        },
+        {
+          "col": 5,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            247,
+            451
+          ],
+          "width": 176,
+          "height": 408,
+          "centroidX": 156.95,
+          "centroidXCount": 156.95,
+          "opaquePixels": 36016,
+          "semiPixels": 0
+        },
+        {
+          "col": 6,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            247,
+            451
+          ],
+          "width": 176,
+          "height": 408,
+          "centroidX": 151.3,
+          "centroidXCount": 151.3,
+          "opaquePixels": 36288,
+          "semiPixels": 0
+        },
+        {
+          "col": 7,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            76,
+            44,
+            247,
+            451
+          ],
+          "width": 172,
+          "height": 408,
+          "centroidX": 147.19,
+          "centroidXCount": 147.19,
+          "opaquePixels": 36720,
+          "semiPixels": 0
+        },
+        {
+          "col": 8,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            84,
+            44,
+            247,
+            451
+          ],
+          "width": 164,
+          "height": 408,
+          "centroidX": 144.83,
+          "centroidXCount": 144.83,
+          "opaquePixels": 36944,
+          "semiPixels": 0
+        },
+        {
+          "col": 9,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            96,
+            44,
+            247,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 142.83,
+          "centroidXCount": 142.83,
+          "opaquePixels": 36656,
+          "semiPixels": 0
+        },
+        {
+          "col": 10,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            96,
+            44,
+            247,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 142.53,
+          "centroidXCount": 142.53,
+          "opaquePixels": 36576,
+          "semiPixels": 0
+        },
+        {
+          "col": 11,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            96,
+            44,
+            247,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 144.46,
+          "centroidXCount": 144.46,
+          "opaquePixels": 36176,
+          "semiPixels": 0
+        },
+        {
+          "col": 12,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            96,
+            44,
+            247,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 146.89,
+          "centroidXCount": 146.89,
+          "opaquePixels": 35888,
+          "semiPixels": 0
+        },
+        {
+          "col": 13,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            96,
+            44,
+            247,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 147.83,
+          "centroidXCount": 147.83,
+          "opaquePixels": 35328,
+          "semiPixels": 0
+        },
+        {
+          "col": 14,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            96,
+            44,
+            247,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 146.89,
+          "centroidXCount": 146.89,
+          "opaquePixels": 35168,
+          "semiPixels": 0
+        },
+        {
+          "col": 15,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            96,
+            44,
+            247,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 147.21,
+          "centroidXCount": 147.21,
+          "opaquePixels": 34544,
+          "semiPixels": 0
+        },
+        {
+          "col": 16,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            96,
+            44,
+            247,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 149.04,
+          "centroidXCount": 149.04,
+          "opaquePixels": 34672,
+          "semiPixels": 0
+        }
+      ],
+      "emptyFrames": [],
+      "bottomEdgeMin": 452,
+      "bottomEdgeMax": 452,
+      "bottomSpread": 0,
+      "footDriftPx": 0,
+      "bboxJitterY": 0,
+      "bboxJitterX": 12,
+      "worstJitter": null,
+      "widthMin": 152,
+      "widthMax": 176,
+      "widthSpread": 24,
+      "heightMin": 408,
+      "heightMax": 408,
+      "heightSpread": 0,
+      "centroidXMin": 142.53,
+      "centroidXMax": 162.38,
+      "centroidSpread": 19.85
+    },
+    {
+      "row": 1,
+      "frameCols": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "frames": [
+        {
+          "col": 0,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            223,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 171.5,
+          "centroidXCount": 171.5,
+          "opaquePixels": 35376,
+          "semiPixels": 0
+        },
+        {
+          "col": 1,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            223,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 166.83,
+          "centroidXCount": 166.83,
+          "opaquePixels": 35216,
+          "semiPixels": 0
+        },
+        {
+          "col": 2,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            235,
+            451
+          ],
+          "width": 164,
+          "height": 408,
+          "centroidX": 161.7,
+          "centroidXCount": 161.7,
+          "opaquePixels": 35520,
+          "semiPixels": 0
+        },
+        {
+          "col": 3,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            243,
+            451
+          ],
+          "width": 172,
+          "height": 408,
+          "centroidX": 158.99,
+          "centroidXCount": 158.99,
+          "opaquePixels": 35648,
+          "semiPixels": 0
+        },
+        {
+          "col": 4,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            247,
+            451
+          ],
+          "width": 176,
+          "height": 408,
+          "centroidX": 156.62,
+          "centroidXCount": 156.62,
+          "opaquePixels": 35760,
+          "semiPixels": 0
+        },
+        {
+          "col": 5,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            247,
+            451
+          ],
+          "width": 176,
+          "height": 408,
+          "centroidX": 162.05,
+          "centroidXCount": 162.05,
+          "opaquePixels": 36016,
+          "semiPixels": 0
+        },
+        {
+          "col": 6,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            247,
+            451
+          ],
+          "width": 176,
+          "height": 408,
+          "centroidX": 167.7,
+          "centroidXCount": 167.7,
+          "opaquePixels": 36288,
+          "semiPixels": 0
+        },
+        {
+          "col": 7,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            243,
+            451
+          ],
+          "width": 172,
+          "height": 408,
+          "centroidX": 171.81,
+          "centroidXCount": 171.81,
+          "opaquePixels": 36720,
+          "semiPixels": 0
+        },
+        {
+          "col": 8,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            235,
+            451
+          ],
+          "width": 164,
+          "height": 408,
+          "centroidX": 174.17,
+          "centroidXCount": 174.17,
+          "opaquePixels": 36944,
+          "semiPixels": 0
+        },
+        {
+          "col": 9,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            223,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 176.17,
+          "centroidXCount": 176.17,
+          "opaquePixels": 36656,
+          "semiPixels": 0
+        },
+        {
+          "col": 10,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            223,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 176.47,
+          "centroidXCount": 176.47,
+          "opaquePixels": 36576,
+          "semiPixels": 0
+        },
+        {
+          "col": 11,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            223,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 174.54,
+          "centroidXCount": 174.54,
+          "opaquePixels": 36176,
+          "semiPixels": 0
+        },
+        {
+          "col": 12,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            223,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 172.11,
+          "centroidXCount": 172.11,
+          "opaquePixels": 35888,
+          "semiPixels": 0
+        },
+        {
+          "col": 13,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            223,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 171.17,
+          "centroidXCount": 171.17,
+          "opaquePixels": 35328,
+          "semiPixels": 0
+        },
+        {
+          "col": 14,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            223,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 172.11,
+          "centroidXCount": 172.11,
+          "opaquePixels": 35168,
+          "semiPixels": 0
+        },
+        {
+          "col": 15,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            223,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 171.79,
+          "centroidXCount": 171.79,
+          "opaquePixels": 34544,
+          "semiPixels": 0
+        },
+        {
+          "col": 16,
+          "empty": false,
+          "footY": 451,
+          "bottomEdge": 452,
+          "groundDeviation": 0,
+          "bbox": [
+            72,
+            44,
+            223,
+            451
+          ],
+          "width": 152,
+          "height": 408,
+          "centroidX": 169.96,
+          "centroidXCount": 169.96,
+          "opaquePixels": 34672,
+          "semiPixels": 0
+        }
+      ],
+      "emptyFrames": [],
+      "bottomEdgeMin": 452,
+      "bottomEdgeMax": 452,
+      "bottomSpread": 0,
+      "footDriftPx": 0,
+      "bboxJitterY": 0,
+      "bboxJitterX": 12,
+      "worstJitter": null,
+      "widthMin": 152,
+      "widthMax": 176,
+      "widthSpread": 24,
+      "heightMin": 408,
+      "heightMax": 408,
+      "heightSpread": 0,
+      "centroidXMin": 156.62,
+      "centroidXMax": 176.47,
+      "centroidSpread": 19.85
+    }
+  ],
+  "mirror": [
+    {
+      "col": 0,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 1,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 2,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 3,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 4,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 5,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 6,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 7,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 8,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 9,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 10,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 11,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 12,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 13,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 14,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 15,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    },
+    {
+      "col": 16,
+      "comparedPixels": 147200,
+      "diffPixels": 0,
+      "diffRatio": 0,
+      "maxChannelDelta": 0,
+      "equal": true
+    }
+  ],
+  "limits": {
+    "expectWidth": 5440,
+    "expectHeight": 920,
+    "expectCells": 34,
+    "blockScale": 4,
+    "blockMustExact": [
+      2,
+      4
+    ],
+    "blockStrictList": [
+      8
+    ],
+    "blockProbeList": [
+      3,
+      5,
+      6
+    ],
+    "maxDistinctColors": 1024,
+    "targetDistinctColors": 48,
+    "maxSemiRatio": 0.001,
+    "minEdgeCoverage": 0.9,
+    "groundY": 452,
+    "groundRow": 451,
+    "groundBottomEdge": 452,
+    "groundSpreadMaxPx": 1,
+    "footDriftWarnPx": 1,
+    "footDriftFailPx": 2,
+    "bboxJitterMaxPx": 3,
+    "mirrorDiffMaxPx": 0,
+    "loopIouWarn": 0.6,
+    "webpMustBeNewer": true,
+    "componentsPerCellMax": 1,
+    "requireDistinctFrames": true,
+    "patchRatioMin": 50,
+    "frameBellRunMin": 8
+  },
+  "gate": {
+    "caliber": "pixel-4x4",
+    "status": "PASS",
+    "verdict": "PASS",
+    "failures": 0,
+    "warnings": 1,
+    "passed": 21,
+    "checks": [
+      {
+        "id": "file.exists",
+        "title": "输入文件存在且可解析",
+        "status": "pass",
+        "actual": "5440x920",
+        "limit": "可读 PNG",
+        "message": null,
+        "detail": null
+      },
+      {
+        "id": "size.exact",
+        "title": "整表尺寸 5440x920",
+        "status": "pass",
+        "actual": "5440x920",
+        "limit": "5440x920",
+        "message": null,
+        "detail": null
+      },
+      {
+        "id": "grid.17x2",
+        "title": "网格 17列 x 2行，单格 320x460",
+        "status": "pass",
+        "actual": "cols=17 rows=2 cell=320x460",
+        "limit": "cols=17 rows=2",
+        "message": null,
+        "detail": null
+      },
+      {
+        "id": "cells.nonempty",
+        "title": "全部 34 格非空",
+        "status": "pass",
+        "actual": "34/34 非空",
+        "limit": "全部非空",
+        "message": null,
+        "detail": []
+      },
+      {
+        "id": "block.k2",
+        "title": "2x2 块对齐一致率 = 1.0",
+        "status": "pass",
+        "actual": "1.0000 (低于1的格: 0)",
+        "limit": "1.0000",
+        "message": null,
+        "detail": null
+      },
+      {
+        "id": "block.k4",
+        "title": "4x4 块对齐一致率 = 1.0",
+        "status": "pass",
+        "actual": "1.0000 (低于1的格: 0)",
+        "limit": "1.0000",
+        "message": null,
+        "detail": null
+      },
+      {
+        "id": "block.k8.warn",
+        "title": "8x8 块对齐一致率 = 1.0（--block8=warn 降级）",
+        "status": "warn",
+        "actual": "0.7724 (低于1的格: 34)",
+        "limit": "1.0000",
+        "message": "k=8 未全一致；注意 460%8=4，4 像素化并不蕴含 8 对齐，如交付口径只保证 4 像素块请用 --block8=warn",
+        "detail": null
+      },
+      {
+        "id": "block.scale.proof",
+        "title": "非 4 倍块（k=3/5/6）应出现不一致，证明块尺度确为 4",
+        "status": "pass",
+        "actual": "k3=0.8602 k5=0.7739 k6=0.7679",
+        "limit": "至少一个 < 1",
+        "message": null,
+        "detail": null
+      },
+      {
+        "id": "palette.max",
+        "title": "全表不同 RGB 颜色数 <= 1024（目标 <=48）",
+        "status": "pass",
+        "actual": 48,
+        "limit": "<= 1024",
+        "message": null,
+        "detail": null
+      },
+      {
+        "id": "alpha.semi",
+        "title": "半透明像素占比 <= 0.1%（目标 0）",
+        "status": "pass",
+        "actual": "0px (0.00%)",
+        "limit": "<= 0.10%",
+        "message": null,
+        "detail": null
+      },
+      {
+        "id": "alpha.coverage",
+        "title": "alpha 边缘平均覆盖 >= 0.9（1.0 = 硬边）",
+        "status": "pass",
+        "actual": 1,
+        "limit": ">= 0.9",
+        "message": null,
+        "detail": null
+      },
+      {
+        "id": "ground.percell",
+        "title": "每格 maxOpaqueY = 451（块行 4k+3）且下沿 = 452",
+        "status": "pass",
+        "actual": "全部 34 格命中 (footY=451, 下沿=452)",
+        "limit": "footY=451, 下沿=452",
+        "message": null,
+        "detail": [
+          {
+            "row": 0,
+            "col": 0,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 1,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 2,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 3,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 4,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 5,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 6,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 7,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 8,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 9,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 10,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 11,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 12,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 13,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 14,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 15,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 0,
+            "col": 16,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 0,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 1,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 2,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 3,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 4,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 5,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 6,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 7,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 8,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 9,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 10,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 11,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 12,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 13,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 14,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 15,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          },
+          {
+            "row": 1,
+            "col": 16,
+            "footY": 451,
+            "bottomEdge": 452,
+            "deviation": 0,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "ground.drift",
+        "title": "行内 16 帧脚底下沿极差 <= 1（>2 直接 FAIL）",
+        "status": "pass",
+        "actual": "max spread = 0px",
+        "limit": "<= 1",
+        "message": null,
+        "detail": null
+      },
+      {
+        "id": "bbox.jitter",
+        "title": "相邻帧 bbox 纵向抖动 <= 3px",
+        "status": "pass",
+        "actual": "0px",
+        "limit": "<= 3px",
+        "message": null,
+        "detail": null
+      },
+      {
+        "id": "mirror.pixel",
+        "title": "row0 与 row1 逐格像素级镜像相等（RGBA 全等）",
+        "status": "pass",
+        "actual": "全部 17 列相等",
+        "limit": "差异 0px",
+        "message": null,
+        "detail": [
+          {
+            "col": 0,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 1,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 2,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 3,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 4,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 5,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 6,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 7,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 8,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 9,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 10,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 11,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 12,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 13,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 14,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 15,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          },
+          {
+            "col": 16,
+            "diffPixels": 0,
+            "maxChannelDelta": 0
+          }
+        ]
+      },
+      {
+        "id": "frames.loop",
+        "title": "col0 静止帧存在，col1..16 共 16 个行走帧均非空",
+        "status": "pass",
+        "actual": "17 帧齐全",
+        "limit": "无空帧",
+        "message": null,
+        "detail": []
+      },
+      {
+        "id": "loop.closure",
+        "title": "col16 -> col1 循环闭合（仅 WARN，首尾相接不应突变）",
+        "status": "pass",
+        "actual": "r0: IoU=0.9285 r1: IoU=0.9285",
+        "limit": "IoU >= 0.6",
+        "message": null,
+        "detail": [
+          {
+            "row": 0,
+            "iou": 0.9285,
+            "warn": false
+          },
+          {
+            "row": 1,
+            "iou": 0.9285,
+            "warn": false
+          }
+        ]
+      },
+      {
+        "id": "components.percell",
+        "title": "每格 alpha>0 连通域个数 = 1（4 邻接；>1 说明有部件脱开）",
+        "status": "pass",
+        "actual": "全部 34 格 n4=1",
+        "limit": "n4 = 1",
+        "message": null,
+        "detail": [
+          {
+            "row": 0,
+            "col": 0,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35376
+            ],
+            "main": {
+              "area": 35376,
+              "x": 96,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 1,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35216
+            ],
+            "main": {
+              "area": 35216,
+              "x": 96,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 2,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35520
+            ],
+            "main": {
+              "area": 35520,
+              "x": 84,
+              "y": 44,
+              "w": 164,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 3,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35648
+            ],
+            "main": {
+              "area": 35648,
+              "x": 76,
+              "y": 44,
+              "w": 172,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 4,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35760
+            ],
+            "main": {
+              "area": 35760,
+              "x": 72,
+              "y": 44,
+              "w": 176,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 5,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36016
+            ],
+            "main": {
+              "area": 36016,
+              "x": 72,
+              "y": 44,
+              "w": 176,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 6,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36288
+            ],
+            "main": {
+              "area": 36288,
+              "x": 72,
+              "y": 44,
+              "w": 176,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 7,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36720
+            ],
+            "main": {
+              "area": 36720,
+              "x": 76,
+              "y": 44,
+              "w": 172,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 8,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36944
+            ],
+            "main": {
+              "area": 36944,
+              "x": 84,
+              "y": 44,
+              "w": 164,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 9,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36656
+            ],
+            "main": {
+              "area": 36656,
+              "x": 96,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 10,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36576
+            ],
+            "main": {
+              "area": 36576,
+              "x": 96,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 11,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36176
+            ],
+            "main": {
+              "area": 36176,
+              "x": 96,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 12,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35888
+            ],
+            "main": {
+              "area": 35888,
+              "x": 96,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 13,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35328
+            ],
+            "main": {
+              "area": 35328,
+              "x": 96,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 14,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35168
+            ],
+            "main": {
+              "area": 35168,
+              "x": 96,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 15,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              34544
+            ],
+            "main": {
+              "area": 34544,
+              "x": 96,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 0,
+            "col": 16,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              34672
+            ],
+            "main": {
+              "area": 34672,
+              "x": 96,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 0,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35376
+            ],
+            "main": {
+              "area": 35376,
+              "x": 72,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 1,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35216
+            ],
+            "main": {
+              "area": 35216,
+              "x": 72,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 2,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35520
+            ],
+            "main": {
+              "area": 35520,
+              "x": 72,
+              "y": 44,
+              "w": 164,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 3,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35648
+            ],
+            "main": {
+              "area": 35648,
+              "x": 72,
+              "y": 44,
+              "w": 172,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 4,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35760
+            ],
+            "main": {
+              "area": 35760,
+              "x": 72,
+              "y": 44,
+              "w": 176,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 5,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36016
+            ],
+            "main": {
+              "area": 36016,
+              "x": 72,
+              "y": 44,
+              "w": 176,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 6,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36288
+            ],
+            "main": {
+              "area": 36288,
+              "x": 72,
+              "y": 44,
+              "w": 176,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 7,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36720
+            ],
+            "main": {
+              "area": 36720,
+              "x": 72,
+              "y": 44,
+              "w": 172,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 8,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36944
+            ],
+            "main": {
+              "area": 36944,
+              "x": 72,
+              "y": 44,
+              "w": 164,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 9,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36656
+            ],
+            "main": {
+              "area": 36656,
+              "x": 72,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 10,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36576
+            ],
+            "main": {
+              "area": 36576,
+              "x": 72,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 11,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              36176
+            ],
+            "main": {
+              "area": 36176,
+              "x": 72,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 12,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35888
+            ],
+            "main": {
+              "area": 35888,
+              "x": 72,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 13,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35328
+            ],
+            "main": {
+              "area": 35328,
+              "x": 72,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 14,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              35168
+            ],
+            "main": {
+              "area": 35168,
+              "x": 72,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 15,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              34544
+            ],
+            "main": {
+              "area": 34544,
+              "x": 72,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "row": 1,
+            "col": 16,
+            "n4": 1,
+            "n8": 1,
+            "areas": [
+              34672
+            ],
+            "main": {
+              "area": 34672,
+              "x": 72,
+              "y": 44,
+              "w": 152,
+              "h": 408
+            },
+            "second": null,
+            "areaRatio": null
+          }
+        ]
+      },
+      {
+        "id": "frames.distinct",
+        "title": "col1..16 共 16 帧必须两两不同（逐像素 diff=0 视为重复）",
+        "status": "pass",
+        "actual": "两行各 16 帧均唯一: r0=16/16 r1=16/16",
+        "limit": "无重复对",
+        "message": null,
+        "detail": [
+          {
+            "row": 0,
+            "duplicates": [],
+            "distinct": 16,
+            "total": 16,
+            "adjacent": [
+              10960,
+              11760,
+              10384,
+              8112,
+              8096,
+              10768,
+              12944,
+              11392,
+              11472,
+              10720,
+              9056,
+              6736,
+              6320,
+              7808,
+              10672
+            ],
+            "wrapDiff": 10000
+          },
+          {
+            "row": 1,
+            "duplicates": [],
+            "distinct": 16,
+            "total": 16,
+            "adjacent": [
+              10960,
+              11760,
+              10384,
+              8112,
+              8096,
+              10768,
+              12944,
+              11392,
+              11472,
+              10720,
+              9056,
+              6736,
+              6320,
+              7808,
+              10672
+            ],
+            "wrapDiff": 10000
+          }
+        ]
+      },
+      {
+        "id": "frames.smooth",
+        "title": "相邻帧 diff 序列不应呈对称钟形（回文段 >= 8 帧）",
+        "status": "pass",
+        "actual": "r0: [10960,11760,10384,8112,8096,10768,12944,11392,11472,10720,9056,6736,6320,7808,10672]  r1: [10960,11760,10384,8112,8096,10768,12944,11392,11472,10720,9056,6736,6320,7808,10672]",
+        "limit": "无回文段",
+        "message": null,
+        "detail": []
+      },
+      {
+        "id": "webp.fresh",
+        "title": "hero.webp 不旧于 hero.png",
+        "status": "pass",
+        "actual": "webp=2026-12-03T09:24:48.071Z png=2026-12-03T09:24:47.852Z",
+        "limit": "webp >= png",
+        "message": null,
+        "detail": null
+      },
+      {
+        "id": "webp.size",
+        "title": "webp 尺寸与 png 一致",
+        "status": "pass",
+        "actual": "5440x920 (VP8L)",
+        "limit": "5440x920",
+        "message": null,
+        "detail": null
+      }
+    ],
+    "blockSummary": {
+      "k2": {
+        "minRate": 1,
+        "cellsBelowOne": 0,
+        "worstCell": null
+      },
+      "k3": {
+        "minRate": 0.8602,
+        "cellsBelowOne": 34,
+        "worstCell": {
+          "row": 1,
+          "col": 8,
+          "rate": 0.8602
+        }
+      },
+      "k4": {
+        "minRate": 1,
+        "cellsBelowOne": 0,
+        "worstCell": null
+      },
+      "k5": {
+        "minRate": 0.7739,
+        "cellsBelowOne": 34,
+        "worstCell": {
+          "row": 0,
+          "col": 6,
+          "rate": 0.7739
+        }
+      },
+      "k6": {
+        "minRate": 0.7679,
+        "cellsBelowOne": 34,
+        "worstCell": {
+          "row": 1,
+          "col": 6,
+          "rate": 0.7679
+        }
+      },
+      "k8": {
+        "minRate": 0.7724,
+        "cellsBelowOne": 34,
+        "worstCell": {
+          "row": 0,
+          "col": 7,
+          "rate": 0.7724
+        }
+      },
+      "k16": {
+        "minRate": 0.6875,
+        "cellsBelowOne": 34,
+        "worstCell": {
+          "row": 0,
+          "col": 7,
+          "rate": 0.6875
+        }
+      }
+    },
+    "thresholds": {
+      "expectWidth": 5440,
+      "expectHeight": 920,
+      "expectCells": 34,
+      "blockScale": 4,
+      "blockMustExact": [
+        2,
+        4
+      ],
+      "blockStrictList": [
+        8
+      ],
+      "blockProbeList": [
+        3,
+        5,
+        6
+      ],
+      "maxDistinctColors": 1024,
+      "targetDistinctColors": 48,
+      "maxSemiRatio": 0.001,
+      "minEdgeCoverage": 0.9,
+      "groundY": 452,
+      "groundRow": 451,
+      "groundBottomEdge": 452,
+      "groundSpreadMaxPx": 1,
+      "footDriftWarnPx": 1,
+      "footDriftFailPx": 2,
+      "bboxJitterMaxPx": 3,
+      "mirrorDiffMaxPx": 0,
+      "loopIouWarn": 0.6,
+      "webpMustBeNewer": true,
+      "componentsPerCellMax": 1,
+      "requireDistinctFrames": true,
+      "patchRatioMin": 50,
+      "frameBellRunMin": 8,
+      "block8Mode": "warn",
+      "strictBlock8": false
+    },
+    "metrics": {
+      "sheet": "5440x920",
+      "cells": 34,
+      "distinctColors": 48,
+      "semiPixels": 0,
+      "semiRatio": 0,
+      "bottomEdge": {
+        "target": 452,
+        "min": 452,
+        "max": 452,
+        "spread": 0
+      },
+      "bboxJitterY": 0,
+      "mirrorDiffPixels": 0,
+      "components": {
+        "multiCells": 0,
+        "cells": [
+          {
+            "rc": "r0c0",
+            "row": 0,
+            "col": 0,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c1",
+            "row": 0,
+            "col": 1,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c2",
+            "row": 0,
+            "col": 2,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c3",
+            "row": 0,
+            "col": 3,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c4",
+            "row": 0,
+            "col": 4,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c5",
+            "row": 0,
+            "col": 5,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c6",
+            "row": 0,
+            "col": 6,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c7",
+            "row": 0,
+            "col": 7,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c8",
+            "row": 0,
+            "col": 8,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c9",
+            "row": 0,
+            "col": 9,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c10",
+            "row": 0,
+            "col": 10,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c11",
+            "row": 0,
+            "col": 11,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c12",
+            "row": 0,
+            "col": 12,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c13",
+            "row": 0,
+            "col": 13,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c14",
+            "row": 0,
+            "col": 14,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c15",
+            "row": 0,
+            "col": 15,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r0c16",
+            "row": 0,
+            "col": 16,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c0",
+            "row": 1,
+            "col": 0,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c1",
+            "row": 1,
+            "col": 1,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c2",
+            "row": 1,
+            "col": 2,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c3",
+            "row": 1,
+            "col": 3,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c4",
+            "row": 1,
+            "col": 4,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c5",
+            "row": 1,
+            "col": 5,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c6",
+            "row": 1,
+            "col": 6,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c7",
+            "row": 1,
+            "col": 7,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c8",
+            "row": 1,
+            "col": 8,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c9",
+            "row": 1,
+            "col": 9,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c10",
+            "row": 1,
+            "col": 10,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c11",
+            "row": 1,
+            "col": 11,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c12",
+            "row": 1,
+            "col": 12,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c13",
+            "row": 1,
+            "col": 13,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c14",
+            "row": 1,
+            "col": 14,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c15",
+            "row": 1,
+            "col": 15,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          },
+          {
+            "rc": "r1c16",
+            "row": 1,
+            "col": 16,
+            "n4": 1,
+            "n8": 1,
+            "second": null,
+            "areaRatio": null
+          }
+        ]
+      },
+      "frames": {
+        "duplicatePairs": [],
+        "distinct": [
+          {
+            "row": 0,
+            "distinct": 16,
+            "total": 16
+          },
+          {
+            "row": 1,
+            "distinct": 16,
+            "total": 16
+          }
+        ],
+        "adjacent": [
+          {
+            "row": 0,
+            "series": [
+              10960,
+              11760,
+              10384,
+              8112,
+              8096,
+              10768,
+              12944,
+              11392,
+              11472,
+              10720,
+              9056,
+              6736,
+              6320,
+              7808,
+              10672
+            ],
+            "wrapDiff": 10000
+          },
+          {
+            "row": 1,
+            "series": [
+              10960,
+              11760,
+              10384,
+              8112,
+              8096,
+              10768,
+              12944,
+              11392,
+              11472,
+              10720,
+              9056,
+              6736,
+              6320,
+              7808,
+              10672
+            ],
+            "wrapDiff": 10000
+          }
+        ]
+      },
+      "blockRates": {
+        "k2": 1,
+        "k3": 0.8602,
+        "k4": 1,
+        "k5": 0.7739,
+        "k6": 0.7679,
+        "k8": 0.7724,
+        "k16": 0.6875
+      }
+    }
+  }
+}

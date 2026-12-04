@@ -239,4 +239,81 @@ function pixelize(img, palette, k = 4, alphaCut = 0.5) {
   return upscale(quantize(low, palette), k, img.width, img.height);
 }
 
-module.exports = { downsample, quantize, upscale, buildPalette, nearest, pixelize };
+/* --------------------------------------------------------- 层感知块合并 --- */
+/**
+ * 层感知块合并（缺陷 G 的修法）。
+ *
+ * 普通「先合成再块平均」会把**细的顶层特征**（鞋舌/鞋口、描边、发丝）和它身后
+ * 的大块深色（裤脚）混成一色 → 观感像「裤脚盖住鞋、鞋顶被削平」。
+ * 这里改成：块内从最顶层往下找第一个覆盖 ≥ topCut 的图层，直接用它在该块内的
+ * alpha 加权色（硬 alpha 255）；都不够就退回普通块平均（=原口径，保证整体风格不变）。
+ *
+ * @param {Image[]} layers 自底向上的图层（已按合成顺序排好，含 flip 已应用）
+ * @param {Image} flat     同格「普通合成」后的整图，用于兜底块
+ * @param {number} k       块大小
+ * @param {object} options {alphaCut, topCut}
+ */
+function downsampleLayered(layers, flat, k = 4, options = {}) {
+  const alphaCut = options.alphaCut === undefined ? 0.5 : options.alphaCut;
+  const topCut = options.topCut === undefined ? 0.25 : options.topCut;
+  const W = layers[0].width;
+  const H = layers[0].height;
+  const bw = Math.max(1, Math.floor(W / k));
+  const bh = Math.max(1, Math.floor(H / k));
+  const n = k * k;
+  const out = new Image(bw, bh);
+  const dst = out.data;
+  const flatLow = downsample(flat, k, alphaCut);
+  const fd = flatLow.data;
+  const L = layers.length;
+
+  for (let by = 0; by < bh; by++) {
+    for (let bx = 0; bx < bw; bx++) {
+      let r = -1;
+      let g = -1;
+      let b = -1;
+      // 顶层优先
+      for (let li = L - 1; li >= 0; li--) {
+        const d = layers[li].data;
+        let sr = 0;
+        let sg = 0;
+        let sb = 0;
+        let sa = 0;
+        for (let y = 0; y < k; y++) {
+          const row = (by * k + y) * W;
+          for (let x = 0; x < k; x++) {
+            const o = (row + bx * k + x) * 4;
+            const a = d[o + 3];
+            if (a === 0) continue;
+            sr += d[o] * a;
+            sg += d[o + 1] * a;
+            sb += d[o + 2] * a;
+            sa += a;
+          }
+        }
+        if (sa > 0 && sa / (n * 255) >= topCut) {
+          r = sr / sa;
+          g = sg / sa;
+          b = sb / sa;
+          break;
+        }
+      }
+      const o = (by * bw + bx) * 4;
+      if (r >= 0) {
+        dst[o] = Math.round(r);
+        dst[o + 1] = Math.round(g);
+        dst[o + 2] = Math.round(b);
+        dst[o + 3] = 255;
+      } else {
+        // 兜底：普通块平均（含 alphaCut 二值化）
+        dst[o] = fd[o];
+        dst[o + 1] = fd[o + 1];
+        dst[o + 2] = fd[o + 2];
+        dst[o + 3] = fd[o + 3];
+      }
+    }
+  }
+  return out;
+}
+
+module.exports = { downsample, downsampleLayered, quantize, upscale, buildPalette, nearest, pixelize };

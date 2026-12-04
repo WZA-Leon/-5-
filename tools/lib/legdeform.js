@@ -3,17 +3,20 @@
    腿部 IK + 贴图蒙皮变形（纯 JS，零依赖）
 
    两根骨链：髋(hip) → 膝(knee) → 踝(ankle)，骨长取缩放后的静止距离。
-   每帧按「脚靶」解 2 骨 IK（解析解，复用 skin.solveTwoBone），然后：
-     1) 在**静止空间**按沿腿轴距离给每个像素算大腿/小腿权重（smoothstep 羽化带）；
-     2) 拆成两张「权重已乘进 alpha」的图，各自做一次刚体仿射 warp
-        （大腿=绕髋转 θ1；小腿=绕静止膝转 (θ1+θ2) 再平移到 IK 膝点）；
-     3) 两张 warp 结果按预乘 alpha 叠回直通 alpha。
-   这样每个静止像素只被它所属的骨骼按权重带走，膝弯再大也不会被另一个
-   逆映射拉偏 —— 裤脚与鞋永远在同一条腿上。
+   每帧按「脚靶」解 2 骨 IK（解析解，复用 skin.solveTwoBone），然后做蒙皮：
 
-   角度约定（重要）：一律用 skin.js 的 rot(v,t) = (x cos t − y sin t, x sin t + y cos t)。
+   **单次采样蒙皮**（关键）：对每个目标像素，先用两个逆变换分别求它在静止图里的
+   位置，再按沿腿轴的 C1 权重把「源坐标」混合，最后对源图做**一次**双线性采样。
+   不做「两次 warp 后加权平均」——那会产生双重边缘、色差，并在膝部留下横向台阶。
+   两个刚体变换在膝点处完全重合（kneeRest→IKknee），所以膝带内混合连续且准确；
+   离膝点超过 band 的像素权重饱和到 0/1，只用一个逆变换，不会把小腿拉向大腿。
+
+   角度约定：一律用 skin.js 的 rot(v,t) = (x cos t − y sin t, x sin t + y cos t)。
    绝不能用 affine.getRotationMatrix2D：那是 OpenCV 约定 [[a,b],[−b,a]] = rot(−t)，
    符号相反，会把整条腿反向旋转、裤腿甩到离鞋 20~27px 处（= 孤立鞋/悬空裤腿碎片）。
+
+   近/远腿：近腿 = leg_r（红条纹腿），必须先画远腿(leg_l)再画近腿(leg_r)，
+   不得依赖 flip 修遮挡顺序。
    ========================================================================== */
 
 const { Image, pyRound } = require('./image');
@@ -28,77 +31,111 @@ const smoothstep = (t) => {
   return x * x * (3 - 2 * x);
 };
 
-/**
- * 绕 (cx,cy) 旋转 rad 弧度的 2x3 矩阵，约定与 skin.js 的 rot() 一致。
- * （rot(v,t) = (x cos t − y sin t, x sin t + y cos t)）
- */
+/** 绕 (cx,cy) 旋转 rad 弧度的 2x3 矩阵，约定与 skin.js 的 rot() 一致 */
 function rotAbout(cx, cy, rad) {
   const a = Math.cos(rad);
   const b = Math.sin(rad);
   return [a, -b, cx - a * cx + b * cy, b, a, cy - b * cx - a * cy];
 }
 
+/** 2x3 仿射求逆 */
+function invert2x3(m) {
+  const [a, b, c, d, e, f] = m;
+  const det = a * e - b * d;
+  if (Math.abs(det) < 1e-12) return [1, 0, 0, 0, 1, 0];
+  return [e / det, -b / det, (b * f - c * e) / det, -d / det, a / det, (c * d - a * f) / det];
+}
+
+/** 直通 alpha 的预乘加权双线性采样（避免暗边） */
+function sampleBilinear(src, x, y) {
+  const { width: w, height: h, data: d } = src;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  const fx = x - x0;
+  const fy = y - y0;
+  let sr = 0, sg = 0, sb = 0, sa = 0, sw = 0;
+  for (let j = 0; j < 2; j++) {
+    const yy = y0 + j;
+    if (yy < 0 || yy >= h) continue;
+    const wy = j ? fy : 1 - fy;
+    if (wy === 0) continue;
+    for (let i = 0; i < 2; i++) {
+      const xx = x0 + i;
+      if (xx < 0 || xx >= w) continue;
+      const wx = i ? fx : 1 - fx;
+      const wgt = wx * wy;
+      if (wgt === 0) continue;
+      const o = (yy * w + xx) * 4;
+      const a = d[o + 3] / 255;
+      sr += d[o] * a * wgt;
+      sg += d[o + 1] * a * wgt;
+      sb += d[o + 2] * a * wgt;
+      sa += a * wgt;
+      sw += wgt;
+    }
+  }
+  if (sw <= 0 || sa <= 1e-9) return [0, 0, 0, 0];
+  return [sr / sa, sg / sa, sb / sa, (sa / sw) * 255];
+}
+
 /**
- * 静止空间按膝部权重拆分（LBS 的逐像素精确形式）。
- * 返回两张 RGBA：a=大腿份、b=小腿份；alpha 已乘权重，a.alpha+b.alpha = 原 alpha。
- * @param {Image} src   静止位置上的整条腿图
- * @param {number} hipY 静止髋点 y
- * @param {number} sgn  腿轴方向（y 向下 = +1）
- * @param {number} L1   大腿骨长
- * @param {number} band 膝部羽化半宽（px）
+ * 单次采样蒙皮：每个目标像素取「两个逆变换的加权源坐标」，只采样一次。
+ * @param {Image} src 静止位置整条腿图（stage 尺寸）
+ * @param {number[]} mThigh 大腿刚体变换（rest→posed）
+ * @param {number[]} mShin  小腿刚体变换
+ * @param {number[]} kneePosed 膝点在目标空间的位置
+ * @param {number[]} dir 膝部权重轴的（单位）方向
+ * @param {number} band 羽化半宽（px）
  */
-function splitByKneeWeight(src, hipY, sgn, L1, band) {
+function warpSkinned(src, mThigh, mShin, kneePosed, dir, band) {
   const W = src.width;
   const H = src.height;
-  const a = new Image(W, H);
-  const b = new Image(W, H);
-  const sd = src.data;
-  const ad = a.data;
-  const bd = b.data;
-  const lo = L1 - band;
+  // 恒等变换快路径（静止帧 amp=0）：直接返回原图，保证与未做 IK 的 rest 图逐像素一致
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  if (
+    near(mThigh[0], 1) && near(mThigh[1], 0) && near(mThigh[2], 0) &&
+    near(mThigh[3], 0) && near(mThigh[4], 1) && near(mThigh[5], 0) &&
+    near(mShin[0], 1) && near(mShin[1], 0) && near(mShin[2], 0) &&
+    near(mShin[3], 0) && near(mShin[4], 1) && near(mShin[5], 0)
+  ) {
+    return src;
+  }
+  const out = new Image(W, H);
+  const od = out.data;
+  const it = invert2x3(mThigh);
+  const is = invert2x3(mShin);
+  const kax = kneePosed[0];
+  const kay = kneePosed[1];
+  const dx = dir[0];
+  const dy = dir[1];
   const span = 2 * band;
 
   for (let y = 0; y < H; y++) {
-    const d = (y + 0.5 - hipY) * sgn;
-    const wb = smoothstep((d - lo) / span);
-    const wa = 1 - wb;
+    const py = y + 0.5;
     for (let x = 0; x < W; x++) {
+      const px = x + 0.5;
+      // 沿腿轴的有符号距离（膝点两侧），C1 权重
+      const s = (px - (kax + 0.5)) * dx + (py - (kay + 0.5)) * dy;
+      const wS = smoothstep((s + band) / span); // 0=大腿, 1=小腿
+      const wT = 1 - wS;
+      const qtx = it[0] * px + it[1] * py + it[2];
+      const qty = it[3] * px + it[4] * py + it[5];
+      const qsx = is[0] * px + is[1] * py + is[2];
+      const qsy = is[3] * px + is[4] * py + is[5];
+      const qx = qtx * wT + qsx * wS;
+      const qy = qty * wT + qsy * wS;
+      // warpAffine 约定：连续坐标 = 像素索引 + 0.5 → 采样前减回 0.5
+      const sx = qx - 0.5;
+      const sy = qy - 0.5;
+      if (sx < -1 || sy < -1 || sx > W || sy > H) continue;
+      const c = sampleBilinear(src, sx, sy);
+      if (c[3] <= 0.5) continue;
       const o = (y * W + x) * 4;
-      const al = sd[o + 3];
-      if (al === 0) continue;
-      ad[o] = sd[o];
-      ad[o + 1] = sd[o + 1];
-      ad[o + 2] = sd[o + 2];
-      ad[o + 3] = Math.round(al * wa);
-      if (wb > 0) {
-        bd[o] = sd[o];
-        bd[o + 1] = sd[o + 1];
-        bd[o + 2] = sd[o + 2];
-        bd[o + 3] = Math.round(al * wb);
-      }
+      od[o] = Math.round(c[0]);
+      od[o + 1] = Math.round(c[1]);
+      od[o + 2] = Math.round(c[2]);
+      od[o + 3] = Math.round(c[3]);
     }
-  }
-  return { a, b };
-}
-
-/** 两张「权重已乘进 alpha」的图叠回直通 alpha（权重和为 1，不会溢出） */
-function overPremul(a, b) {
-  const W = a.width;
-  const H = a.height;
-  const out = new Image(W, H);
-  const ad = a.data;
-  const bd = b.data;
-  const od = out.data;
-  for (let o = 0; o < ad.length; o += 4) {
-    const aa = ad[o + 3] / 255;
-    const ab = bd[o + 3] / 255;
-    const av = aa * (1 - ab);
-    const total = av + ab;
-    if (total <= 1e-6) continue;
-    od[o] = Math.round((ad[o] * av + bd[o] * ab) / total);
-    od[o + 1] = Math.round((ad[o + 1] * av + bd[o + 1] * ab) / total);
-    od[o + 2] = Math.round((ad[o + 2] * av + bd[o + 2] * ab) / total);
-    od[o + 3] = Math.round(total * 255);
   }
   return out;
 }
@@ -120,9 +157,15 @@ function createLegDeform(opts) {
       thighRatio: 0.52, // 大腿骨占总骨长比例
       lift: 10, // 摆动相抬脚高度（px，作用在脚靶上，绝不二次叠加到鞋）
       liftSkew: 0.8, // 抬脚相位提前量（rad）——打破 sin 的 π 对称，让 16 帧各不相同
-      band: 7, // 膝部羽化半宽（px）
-      kneeForward: -1, // +1 = 膝盖朝 −x；−1 = 朝 +x（画布朝右时的「前」）
-      footAngle: 0, // 鞋跟随小腿角的比例（0 = 鞋底永远水平，保证着地行恒定）
+      band: 16, // 膝部羽化半宽（px），≥0.25·L1，避免膝部台阶
+      // 膝向：canonical 画布朝**左**（row0「朝左」用不翻转的 legsonly），所以前方 = −x。
+      // +1 → 膝朝 −x（前）；−1 → 膝朝 +x（后）。不要用「把 legsonly 整层 flip」来修膝向。
+      kneeForward: 1,
+      footAngle: 0.9, // 鞋跟随小腿绝对角的比例
+      footRoll: 12, // 脚掌滚动幅度（度）：摆动前段 +toe-off / 后段 −heel-strike
+      footClamp: 16, // 净脚角上限（度）：保证抬脚(≥lift)大于旋转造成的下沉量，不穿地
+      hipBob: 2, // 髋部起伏（px，1× 频率）：只移动 IK 髋点，脚靶仍贴地，头不上下跳
+      easing: 0.35, // 步态时序缓动：接触相慢、摆动相快（相位扭曲 φ + e·sin2φ，单调）
       strideScale: 1,
     },
     (cfg && cfg.ik) || {}
@@ -143,7 +186,13 @@ function createLegDeform(opts) {
   if (!(L1 > 1 && L2 > 1)) {
     throw new Error(`骨长过短（L1=${L1.toFixed(2)}, L2=${L2.toFixed(2)}）：需 >1px，检查 ankle_dy / thighRatio`);
   }
-  const band = Math.max(1, ik.band);
+  // 羽化带至少 0.25·L1，否则膝部会出现横向台阶（缺陷 E）
+  const band = Math.max(1, ik.band, Math.ceil(0.25 * L1));
+
+  // 鞋绕「鞋口锚点」旋转时的力臂（stage 像素）：鞋尖/脚跟到锚点的水平距离
+  const shoeRef = layers.shoe_l || layers.shoe_r;
+  const shoeToe = Math.max(1, shoeRef.img.width - shoeRef.pivot[0]);
+  const shoeHeel = Math.max(1, shoeRef.pivot[0]);
 
   const blank = () => new Image(W, H);
 
@@ -155,6 +204,10 @@ function createLegDeform(opts) {
     const sgn = dy >= 0 ? 1 : -1;
     const rest = blank();
     rest.pasteOver(layer.img, pyRound(hip[0] - layer.pivot[0]), pyRound(hip[1] - layer.pivot[1]));
+    // 裤脚加长 cuffExtend：鞋层在腿层之上，加长的这段被鞋完全遮住，
+    // 但能保证「裤脚-鞋口」在像素块化后仍是一个连通体（不会被块覆盖率切断）。
+    const cuffExtend = ik.cuffExtend === undefined ? 8 : ik.cuffExtend;
+    if (cuffExtend > 0) rest.pasteOver(layer.img, pyRound(hip[0] - layer.pivot[0]), pyRound(hip[1] - layer.pivot[1] + cuffExtend));
     sides[side] = {
       side,
       layer,
@@ -167,33 +220,47 @@ function createLegDeform(opts) {
       u0: [0, sgn],
       kneeRest: [hip[0], hip[1] + sgn * L1],
       ankleRest: [hip[0], hip[1] + dy],
-      // 权重只跟静止几何有关 → 每条腿只算一次
-      split: splitByKneeWeight(rest, hip[1], sgn, L1, band),
     };
   }
 
-  /** 某条腿在某个相位的骨骼解与变换矩阵 */
-  function poseSide(side, phase, ampPx) {
+  /**
+   * 某条腿在某个相位的骨骼解与变换矩阵。
+   *
+   * 运动学（缺陷 H/I 的修法）：脚靶固定在**地面线**上（ty = 静止踝点 y − 抬脚），
+   * 不再沿「绕髋圆弧」走。腿张开时髋→脚距离会超过骨长，这部分由**髋点下移**
+   * （stanceDrop = L·(1−cos v)）吸收：于是站立脚恒在 452 行、头部不动、整帧高度恒定
+   * （像素块行锁定稳定），同时步幅可以放大（amp 14）。
+   * @param {number} bobDown 髋部起伏下移量（px，1× 频率，全局量，已含幅值缩放）
+   */
+  function poseSide(side, phase, ampPx, bobDown = 0) {
     const s = sides[side];
     const ampRad = ampPx * D2R;
     const v = ampRad * Math.sin(phase);
-    // 抬脚比例：ampPx=0（静止帧）时抬脚量为 0，保证站立帧双脚着地
+    // ampPx=0（静止帧）时抬脚/髋起伏/脚角全部归零，保证站立帧恒等
     const liftScale = legAmp > 1e-6 ? Math.min(1, Math.abs(ampPx) / legAmp) : 0;
-    const lift = ik.lift * liftScale * Math.max(0, Math.sin(phase + ik.liftSkew));
+    const swingS = Math.sin(phase + ik.liftSkew);
+    const lift = ik.lift * liftScale * Math.max(0, swingS);
 
-    // 脚靶：水平 = 绕髋刚性摆动的等效位移；纵向 = 抬脚（作用在靶点上，只此一次）
-    const tx = s.hip[0] + s.Ltotal * Math.sin(v) * ik.strideScale;
-    const ty = s.hip[1] + s.sgn * s.Ltotal * Math.cos(v) - lift;
+    // 地面线脚靶（纵向只有抬脚）
+    const tx = s.ankleRest[0] + s.Ltotal * Math.sin(v) * ik.strideScale;
+    const ty = s.ankleRest[1] - lift;
 
-    const sol = solveTwoBone(s.hip, [tx, ty], s.L1, s.L2, {
+    // 腿张开时的可达性补偿：髋下沉 rise；摆动相已有抬脚，不需要下沉
+    const rise = s.Ltotal * (1 - Math.cos(v));
+    const stanceDrop = rise * (1 - Math.min(1, lift / Math.max(1e-6, rise)));
+    const hipX = s.hip[0];
+    const hipY = s.hip[1] + stanceDrop + bobDown;
+
+    const sol = solveTwoBone([hipX, hipY], [tx, ty], s.L1, s.L2, {
       u0: s.u0,
       kneeForward: ik.kneeForward,
     });
 
     const thighRad = sol.thigh;
     const shinRad = sol.thigh + sol.shin;
+    const shinDeg = shinRad * R2D;
 
-    const mThigh = rotAbout(s.hip[0], s.hip[1], thighRad);
+    const mThigh = rotAbout(hipX, hipY, thighRad);
     const rot = rotAbout(s.kneeRest[0], s.kneeRest[1], shinRad);
     // 小腿：绕静止膝转 (θ1+θ2) 后平移到 IK 膝点 → 静止踝点精确落到 IK 踝点
     const mShin = [
@@ -205,18 +272,57 @@ function createLegDeform(opts) {
       rot[5] + (sol.knee[1] - s.kneeRest[1]),
     ];
 
+    // 脚掌净旋转角（度）：摆动相跟随小腿 + 脚掌滚动；支撑相归零 → 鞋底平贴地面
+    //   gate: 摆动相渐变（支撑相严格 0，保证脚底行不变）
+    //   follow: 跟随小腿绝对角（footAngle 比例）
+    //   roll: +toe-off（脚跟抬/脚尖压）→ 摆动前段；−heel-strike（脚尖翘）→ 摆动后段
+    const swingGate = swingS <= 0 ? 0 : Math.min(1, swingS / 0.35);
+    const follow = ik.footAngle * shinDeg;
+    const cosR = Math.cos(phase + ik.liftSkew);
+    const sharp = ik.rollSharp || 4;
+    const roll = ik.footRoll * (Math.tanh(sharp * cosR) / Math.tanh(sharp));
+    let footDeg = liftScale * swingGate * (follow + roll);
+    // 安全钳制：绕踝点旋转时鞋尖/脚跟最多只能转到刚好贴地（抬多少 → 最多能转多少），
+    // 保证低抬脚时鞋底不会压到地面以下（footY 恒为 451）。
+    const capToe = Math.asin(Math.min(1, Math.max(0, lift) / shoeToe)) * R2D;
+    const capHeel = Math.asin(Math.min(1, Math.max(0, lift) / shoeHeel)) * R2D;
+    if (footDeg > capToe) footDeg = capToe;
+    if (footDeg < -capHeel) footDeg = -capHeel;
+    const fc = ik.footClamp;
+    if (footDeg > fc) footDeg = fc;
+    if (footDeg < -fc) footDeg = -fc;
+
+    // 权重轴：两骨方向的角平分线（直腿时就是腿轴方向）
+    const dirT = [Math.sin(thighRad), s.sgn * Math.cos(thighRad)];
+    const dirS = [Math.sin(shinRad), s.sgn * Math.cos(shinRad)];
+    let bx = dirT[0] + dirS[0];
+    let by = dirT[1] + dirS[1];
+    const bl = Math.hypot(bx, by);
+    if (bl < 1e-6) {
+      bx = dirS[0];
+      by = dirS[1];
+    } else {
+      bx /= bl;
+      by /= bl;
+    }
+
     return {
       side,
+      bobDown,
+      stanceDrop,
       thighDeg: thighRad * R2D,
-      shinDeg: shinRad * R2D,
+      shinDeg,
       kneeFlexDeg: sol.shin * R2D,
+      footDeg, // 鞋绕 IK 踝点的净旋转角（度）
       knee: sol.knee,
       ankle: sol.ankle,
+      restAnkle: s.ankleRest,
       reach: sol.reach,
       lift,
       target: [tx, ty],
       mThigh,
       mShin,
+      dir: [bx, by],
     };
   }
 
@@ -229,17 +335,45 @@ function createLegDeform(opts) {
     return poses;
   }
 
-  /** 渲染双腿：远腿 l 先画，近腿 r 压上 */
+  /**
+   * 双腿姿态（不栅格化）。
+   *  · 左右腿相差半周期；
+   *  · 相位做「步态时序缓动」：接触相慢、摆动相快（easing>0）；
+   *  · 髋部起伏按 1× 频率（同时给两条腿），只移动 IK 髋点，脚靶仍贴地。
+   */
+  function pose(phase, ampPx) {
+    const ampScale = legAmp > 1e-6 ? Math.min(1, Math.abs(ampPx) / legAmp) : 0;
+    // 髋部起伏：1× 频率、只向下（保证脚靶始终可达，不会把脚顶离地面）
+    const bobDown = ((ik.hipBob || 0) * ampScale * (1 - Math.cos(phase))) / 2;
+    const e = ik.easing || 0;
+    const poses = {};
+    for (const side of ['l', 'r']) {
+      const raw = phase + (side === 'l' ? Math.PI : 0);
+      const warped = raw + e * Math.sin(2 * raw); // 单调相位扭曲：φ 处快、π 处慢
+      poses[side] = poseSide(side, warped, ampPx, bobDown);
+    }
+    return poses;
+  }
+
+  /** 渲染单侧腿（诊断用） */
+  function renderSide(side, phase, ampPx) {
+    const s = sides[side];
+    const poses = pose(phase, ampPx);
+    const p = poses[side];
+    return { img: warpSkinned(s.rest, p.mThigh, p.mShin, p.knee, p.dir, band), pose: p };
+  }
+
+  /** 渲染双腿：先画远腿 leg_l，再画近腿 leg_r（近腿 = 红条纹腿，必须压在上面） */
   function renderLegs(phase, ampPx) {
     const poses = pose(phase, ampPx);
-    const out = blank();
-    for (const side of ['l', 'r']) {
-      const s = sides[side];
-      const p = poses[side];
-      const A = warpAffine(s.split.a, p.mThigh, W, H);
-      const B = warpAffine(s.split.b, p.mShin, W, H);
-      out.pasteOver(overPremul(A, B), 0, 0);
-    }
+    // 以远腿为基底再叠近腿：不要先 pasteOver 到空画布，否则半透明边会被乘黑
+    const far = warpSkinned(sides.l.rest, poses.l.mThigh, poses.l.mShin, poses.l.knee, poses.l.dir, band);
+    const out = far.clone();
+    out.pasteOver(
+      warpSkinned(sides.r.rest, poses.r.mThigh, poses.r.mShin, poses.r.knee, poses.r.dir, band),
+      0,
+      0
+    );
     return { img: out, poses };
   }
 
@@ -250,46 +384,77 @@ function createLegDeform(opts) {
   }
 
   /**
-   * 渲染鞋：每只鞋只跟自己的 IK 踝点（同一相位、同一条腿的解），
-   * 鞋口锚点对齐该踝点；抬脚量已经含在 IK 踝点里，这里不再叠加。
+   * 渲染**单只鞋**（诊断 / 深度顺序自检用）。
+   * 鞋口锚点对齐该侧 IK 踝点，绕**该踝点**旋转 net 角（footDeg：跟随小腿 + 脚掌滚动）。
+   */
+  function renderShoeSide(side, phase, ampPx, points = {}) {
+    const s = sides[side];
+    const poses = pose(phase, ampPx);
+    const p = poses[side];
+    let shoe = layers[`shoe_${side}`];
+    if (!shoe) throw new Error(`缺少图层 shoe_${side}`);
+    if (points.mirror) shoe = mirrorLayer(shoe);
+    const dx = (points.dx === undefined ? 0 : points.dx) + (cfg.shoe && cfg.shoe.forward_dx ? cfg.shoe.forward_dx : 0);
+    const dyOff = points.dy === undefined ? 0 : points.dy;
+    const A0 = s.ankleRest;
+    const A1 = p.ankle;
+    const tmp = blank();
+    tmp.pasteOver(shoe.img, pyRound(A0[0] + dx - shoe.pivot[0]), pyRound(A0[1] + dyOff - shoe.pivot[1]));
+    // 鞋口：**位置**跟随裤脚（小腿刚性变换带走），**姿态**只叠加脚掌净角 footDeg。
+    // 旋转中心取鞋口上方 footPivotDy（默认 6px）：这样大角度时鞋口自身位移只有 ~3px，
+    // 始终埋在裤脚里（像素块化后也不会断开），而鞋尖/鞋跟照常大幅摆动。
+    const collarX = A0[0] + dx;
+    const collarY = A0[1] + dyOff;
+    const cx = collarX;
+    const cy = collarY - (ik.footPivotDy === undefined ? 6 : ik.footPivotDy);
+    const rot = rotAbout(cx, cy, p.footDeg * D2R);
+    const px = p.mShin[0] * collarX + p.mShin[1] * collarY + p.mShin[2];
+    const py = p.mShin[3] * collarX + p.mShin[4] * collarY + p.mShin[5];
+    const ax = cx + rot[0] * (collarX - cx) + rot[1] * (collarY - cy);
+    const ay = cy + rot[3] * (collarX - cx) + rot[4] * (collarY - cy);
+    const m = [rot[0], rot[1], rot[2] + (px - ax), rot[3], rot[4], rot[5] + (py - ay)];
+    return { img: warpAffine(tmp, m, W, H), pose: p };
+  }
+
+  /**
+   * 渲染鞋（双腿）。
+   *
+   * 深度顺序 = **屏幕侧**规则（用户确认的正确规则）：
+   *   row0（朝左）里，屏幕**左边**的鞋在最上层；row1 = row0 的逐像素镜像，自动满足。
+   * 因为 row0 的合成会把这层 shoes 整体水平翻转（hero.json `{src:'shoes', flip:true}`），
+   * 所以「canonical x 越大 → 翻转后屏幕 x 越小」：按 canonical x **升序**绘制
+   * （最小的先画、最大的最后画）即可让屏幕左侧的鞋压在上面。
+   * 这条规则按每帧实际位置动态判定，所以两腿交叉的相位也正确。
+   * `swapOrder` 只交换左右**摆放偏移**（align_dx/dy），不参与深度判定。
+   * @returns {{img: Image, order: Array}} order 为实际绘制顺序（含各自 anchor x）
    */
   function renderShoes(phase, ampPx, opts2 = {}) {
-    const swapOrder = !!opts2.swapOrder;
+    const swapPlacement = !!opts2.swapOrder;
     const mirrorFront = !!opts2.mirrorFront;
-    const poses = pose(phase, ampPx);
     const sh = cfg.shoe || {};
     const align = sh.align_dx || { l: 0, r: 0 };
     const dyCfg = sh.dy || { l: 0, r: 0 };
-    const forwardDx = sh.forward_dx || 0;
 
-    const out = blank();
-    const order = swapOrder ? ['r', 'l'] : ['l', 'r'];
-    for (const side of order) {
-      const s = sides[side];
-      const p = poses[side];
-      let shoe = layers[`shoe_${side}`];
-      if (!shoe) throw new Error(`缺少图层 shoe_${side}`);
-      if (mirrorFront) {
-        const frontIsLeft = swapOrder;
-        if ((frontIsLeft && side === 'l') || (!frontIsLeft && side === 'r')) {
-          shoe = mirrorLayer(shoe);
-        }
-      }
-      const dx = (align[side] || 0) + forwardDx;
-      const dyOff = dyCfg[side] || 0;
-      const A0 = s.ankleRest;
-      const A1 = p.ankle;
+    const items = ['l', 'r'].map((side) => {
+      const other = side === 'l' ? 'r' : 'l';
+      const placeSide = swapPlacement ? other : side;
+      const r = renderShoeSide(side, phase, ampPx, {
+        dx: align[placeSide] || 0,
+        dy: dyCfg[placeSide] || 0,
+        mirror: mirrorFront && side === 'r',
+      });
+      // 该鞋的 canonical 锚点 x（用于屏幕侧深度排序）
+      const anchorX = r.pose.ankle[0] + (align[placeSide] || 0);
+      return { side, img: r.img, x: anchorX };
+    });
+    items.sort((a, b) => a.x - b.x); // canonical x 升序 → 最后画的 canonical 最大 = 屏幕最左 = 最上层
 
-      const tmp = blank();
-      tmp.pasteOver(shoe.img, pyRound(A0[0] + dx - shoe.pivot[0]), pyRound(A0[1] + dyOff - shoe.pivot[1]));
-      const rot = rotAbout(A0[0], A0[1], p.shinDeg * D2R * ik.footAngle);
-      const m = [rot[0], rot[1], rot[2] + (A1[0] - A0[0]), rot[3], rot[4], rot[5] + (A1[1] - A0[1])];
-      out.pasteOver(warpAffine(tmp, m, W, H), 0, 0);
-    }
-    return { img: out, poses };
+    const out = items[0].img.clone();
+    for (let i = 1; i < items.length; i++) out.pasteOver(items[i].img, 0, 0);
+    return { img: out, order: items.map((it) => ({ side: it.side, x: it.x })), poses: pose(phase, ampPx) };
   }
 
-  return { renderLegs, renderShoes, pose, ik, sides, L1, L2, Ltotal, band };
+  return { renderLegs, renderShoes, renderShoeSide, renderSide, pose, ik, sides, L1, L2, Ltotal, band };
 }
 
-module.exports = { createLegDeform };
+module.exports = { createLegDeform, rotAbout, invert2x3 };

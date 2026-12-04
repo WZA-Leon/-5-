@@ -31,7 +31,7 @@ const {
 } = require('./lib/rig');
 const { Image, readImage, writeImage } = require('./lib');
 const { createLegDeform } = require('./lib/legdeform');
-const { downsample, quantize, upscale, buildPalette } = require('./lib/pixelmap');
+const { downsample, downsampleLayered, quantize, upscale, buildPalette } = require('./lib/pixelmap');
 const { ROOT, toUrlPath } = require('./lib/paths');
 
 const TEMPLATE = '_template.json';
@@ -132,6 +132,19 @@ function verify(cfg) {
 /* ==========================================================================
    腿部 IK + 蒙皮 + 像素化 的整条构建路径
    ========================================================================== */
+
+/** 把一行的图层树按「绘制顺序（自底向上）」摊平成 [{src,flip}] */
+function flattenRow(rowSpec) {
+  const out = [];
+  const walk = (items) => {
+    for (const it of items) {
+      if (it.group) walk(it.group);
+      else out.push({ src: it.src, flip: !!it.flip });
+    }
+  };
+  walk(rowSpec.layers);
+  return out;
+}
 
 /** 把一行的图层树摊平成签名（组用 'group' 占位），用于断言两行结构同构 */
 function rowSignature(items, depth = 0, out = []) {
@@ -238,9 +251,10 @@ function buildIkFrames(cfg) {
     walk.push(layerSet((2 * Math.PI * i) / N).layers);
   }
 
-  // 静止帧：amp=0（直腿站立、抬脚量 0），再按 idle.override 换掉指定层
+  // 静止帧：必须用 amp=0 的独立渲染（直腿、抬脚 0），不能用 walk 帧的图层
+  // （walk[0] 的 amp=10 会让一条腿抬起约 7px，静止帧就会弯 —— 缺陷 D）
   const idle = layerSet(0, 0);
-  const idleFrame = { ...walk[cfg.idle.useFrame] };
+  const idleFrame = { ...idle.layers };
   for (const [key, variant] of Object.entries(cfg.idle.override || {})) {
     if (!idle.layers[variant]) throw new Error(`idle.override 引用了不存在的图层 ${variant}`);
     idleFrame[key] = idle.layers[variant];
@@ -250,13 +264,19 @@ function buildIkFrames(cfg) {
 
   // ---- 两遍式像素化：先全部 AA 合成 320×460 格，再统一调色板量化 ----
   const cellsAA = frames.map((layers) => composeCell(cfg.rows[0], layers));
-  const palette = buildPalette(
-    cellsAA.map((c) => downsample(c, k, pixelCfg.alphaCut)),
-    Math.max(2, pixelCfg.colors | 0)
-  );
 
-  const quantizeCell = (aa) =>
-    upscale(quantize(downsample(aa, k, pixelCfg.alphaCut), palette), k, aa.width, aa.height);
+  // 行层序摊平（自底向上），用于「层感知块合并」：
+  // 普通「先合成再块平均」会把鞋舌/描边这类 1~2 块厚的顶层细特征和身后深色裤脚混成一色，
+  // 观感像「裤脚盖住鞋、鞋顶被削平」。层感知合并让顶层（鞋）在其覆盖 ≥layerCut 的块里
+  // 直接取自己的颜色，保住鞋口/描边；其余块仍走原口径，整体风格不变。
+  const rowStack = flattenRow(cfg.rows[0]);
+  const cellLayerStacks = frames.map((layers) =>
+    rowStack.map(({ src, flip }) => {
+      const im = layers[src];
+      if (!im) throw new Error(`rows[0] 引用了不存在的图层 ${src}`);
+      return flip ? im.flipH() : im;
+    })
+  );
 
   /**
    * 垂直块锁定（硬断言，不再静默通过）。
@@ -294,7 +314,18 @@ function buildIkFrames(cfg) {
         `底边=${wantFoot} 的偏移。诊断=${JSON.stringify(diag.slice(0, 6))}`
     );
   }
-  const cells = cellsAA.map((aa) => quantizeCell(shift ? rig.translate(aa, shift) : aa));
+
+  // 层感知块合并 → 统一调色板 → 量化放大
+  const lows = cellLayerStacks.map((stack, i) => {
+    const flat = shift ? rig.translate(cellsAA[i], shift) : cellsAA[i];
+    const stackShifted = shift ? stack.map((im) => rig.translate(im, shift)) : stack;
+    return downsampleLayered(stackShifted, flat, k, {
+      alphaCut: pixelCfg.alphaCut,
+      topCut: pixelCfg.layerCut,
+    });
+  });
+  const palette = buildPalette(lows, Math.max(2, pixelCfg.colors | 0));
+  const cells = lows.map((low) => upscale(quantize(low, palette), k, cfg.cell.w, cfg.cell.h));
 
   // 断言：17 格顶边/底边确实落在同一块行（像素化后逐格复核）
   const finalBbs = cells.map((c) => c.bbox(0));

@@ -38,16 +38,43 @@ function solveTwoBone(hip, target, L1, L2, options = {}) {
   const u0 = options.u0 || [0, 1];
   const kneeForward = options.kneeForward === undefined ? 1 : options.kneeForward;
 
+  // 骨长为 0 / NaN 会让余弦定理除零 → acos(NaN) → 整帧透明且不报错，必须早失败
+  for (const [name, val] of [['L1', L1], ['L2', L2]]) {
+    if (!Number.isFinite(val) || val <= 0) {
+      throw new Error(`solveTwoBone: ${name} 非法（${val}），需要 >0 的有限值`);
+    }
+  }
+  if (!Array.isArray(hip) || !Array.isArray(target)) throw new Error('solveTwoBone: hip/target 必须是 [x,y]');
+
   let v = sub(target, hip);
   let d = len(v);
+  if (!Number.isFinite(d)) throw new Error(`solveTwoBone: 髋→靶距离非有限值（${d}）`);
   if (d < EPS) { v = mul(u0, EPS); d = EPS; }
+
+  const Lmax = L1 + L2;
+  // 完全伸直（含不可达）：两骨共线，膝弯严格为 0。静止帧 amp=0 时 d 恰好等于 Lmax，
+  // 走这条分支才能得到恒等变换（否则 clamp 的 1e-3 会带来 0.4° 级假膝弯）。
+  if (d >= Lmax - 1e-6) {
+    const phiStraight = Math.atan2(cross(u0, v), dot(u0, v));
+    const u1s = rot(u0, phiStraight);
+    return {
+      thigh: phiStraight,
+      shin: 0,
+      knee: add(hip, mul(u1s, L1)),
+      ankle: add(hip, mul(u1s, Lmax)),
+      reach: d / Lmax,
+    };
+  }
+
   const dMin = Math.abs(L1 - L2) + 1e-3;
-  const dMax = L1 + L2 - 1e-3;
+  const dMax = Lmax - 1e-3;
+  if (!(dMin < dMax)) throw new Error(`solveTwoBone: 骨长组合退化（dMin=${dMin} >= dMax=${dMax}）`);
   const dc = clamp(d, dMin, dMax);
   if (dc !== d) { v = mul(mul(v, 1 / d), dc); d = dc; }
 
   const phi = Math.atan2(cross(u0, v), dot(u0, v));
   const cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
+  if (!Number.isFinite(cosA)) throw new Error(`solveTwoBone: 余弦非法（${cosA}）`);
   const A = Math.acos(cosA);
 
   // 两个解里选膝盖朝向前方(normal 侧)的那个

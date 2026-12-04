@@ -86,7 +86,7 @@
   const SPRITE_FEET_RATIO = 452 / 460; // 精灵里脚底下沿所在比例（离单元格顶部；像素化后 footY=451，下沿=452）
 
   /* 精灵表：17 列（0 站立，1..16 走路循环），行 0 朝左、行 1 朝右（行1 = 行0 逐格水平镜像） */
-  const SPRITE_SHEETS = ['assets/hero.webp?v=62', 'assets/hero.png?v=62'];
+  const SPRITE_SHEETS = ['assets/hero.webp?v=64', 'assets/hero.png?v=64'];
   const FRAME_COLS = 17;
   const FRAME_ROWS = 2;
   const IDLE_FRAME = 0;
