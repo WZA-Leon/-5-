@@ -363,7 +363,10 @@
 
   function resize() {
     const rect = stage.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    // 主页设置里的「低画质」限制渲染分辨率；高画质保持原有的 2.5 上限
+    const dprCap =
+      window.HomeUI && typeof window.HomeUI.maxDpr === 'function' ? window.HomeUI.maxDpr() : 2.5;
+    const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     const w = Math.max(1, Math.round(rect.width));
     const h = Math.max(1, Math.round(rect.height));
 
@@ -1500,6 +1503,15 @@
     elHint.classList.add('is-hidden');
   }
 
+  /* ---------------------------------------------------------- 成就钩子 ---
+     成就定义和 UI 都在 js/home.js；game.js 只抛真实发生的事件，
+     钩子刻意保持很少：room / floor / interact / step 四种。 */
+  function ach(event, meta) {
+    if (window.Achievements && typeof window.Achievements.unlock === 'function') {
+      window.Achievements.unlock(event, meta);
+    }
+  }
+
   /* ------------------------------------------------------ 互动 / 场景切换 --- */
   function actionLabel(it) {
     if (!it) return '';
@@ -1573,6 +1585,7 @@
     updateMap();
     syncAction();
     showToast(`进入 ${room} 班教室`, 1300);
+    ach('room', { room, floor: state.floor });
   }
 
   function exitRoom() {
@@ -1619,6 +1632,7 @@
     updateMap();
     syncAction();
     showToast(to === 2 ? '来到二楼：4 - 6 班' : '来到一楼：1 - 3 班', 1500);
+    ach('floor', { floor: to });
   }
 
   function toggleLights() {
@@ -1643,6 +1657,7 @@
     const it = state.action;
     if (!it) return;
     Sound.ensure();
+    ach('interact', { kind: it.kind });
     if (it.kind === 'door') enterRoom(it.room);
     else if (it.kind === 'exit') exitRoom();
     else if (it.kind === 'stairs') changeFloor(it.toFloor);
@@ -1766,6 +1781,7 @@
         if (CONTACT_FRAMES.includes(state.frame)) {
           spawnDust(state.heroX - state.dir * 7, HERO_FEET);
           Sound.step(clamp(speedRatio, 0.45, 1));
+          ach('step', { n: 1 });
         }
       }
     } else {
@@ -1825,6 +1841,12 @@
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    // 主页 / 暂停菜单显示时冻结 update 与 render，保留最后一帧画面，
+    // 同时继续排帧，恢复后 dt 不会跳变。逻辑在 js/home.js。
+    if (window.HomeUI && typeof window.HomeUI.isBlocking === 'function' && window.HomeUI.isBlocking()) {
+      requestAnimationFrame(frame);
+      return;
+    }
     update(dt);
     render();
     requestAnimationFrame(frame);
@@ -1846,6 +1868,7 @@
     state.progress = clamp(state.heroX / (WORLD_W - 100), 0, 1);
     updateHud();
     updateMap();
+    render(); // 先画一帧静态画面，主页挡住时不至于留黑底
 
     requestAnimationFrame(frame);
 
@@ -1891,6 +1914,9 @@
   });
 
   document.addEventListener('fullscreenchange', resize);
+
+  /* 仅供 js/home.js 在切换画质后重算 DPR，不暴露游戏内部状态 */
+  window.GameHooks = { resize };
 
   boot();
 })();

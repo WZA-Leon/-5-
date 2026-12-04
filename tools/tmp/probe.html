@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>probe</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #111; }
+    iframe { border: 0; width: 100vw; height: 100vh; display: block; }
+  </style>
+</head>
+<body>
+  <iframe id="f" src="/index.html"></iframe>
+  <script>
+    // 临时探针：同源 iframe 载入 index.html 后自动点击指定按钮，便于无头截图验证面板。
+    (function () {
+      var panel = new URLSearchParams(location.search).get('panel') || 'home';
+      var f = document.getElementById('f');
+      var step = {
+        home: [],
+        start: ['btn-start'],
+        settings: ['btn-settings'],
+        achievements: ['btn-achievements'],
+        pause: ['btn-start', 'btn-menu'],
+      }[panel] || [];
+      f.addEventListener('load', function () {
+        setTimeout(function () {
+          var d = f.contentDocument;
+          step.forEach(function (id) {
+            var el = d.getElementById(id);
+            if (el) el.click();
+          });
+          document.title = 'ready:' + panel;
+        }, 800);
+      });
+    })();
+  </script>
+</body>
+</html>

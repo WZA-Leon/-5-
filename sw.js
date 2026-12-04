@@ -12,7 +12,7 @@
    版本号变更会清掉旧缓存（见 activate）。
    ========================================================================== */
 
-const VERSION = 'v6';
+const VERSION = 'v7';
 const SHELL_CACHE = `corridor-shell-${VERSION}`;
 const ASSET_CACHE = `corridor-assets-${VERSION}`;
 
@@ -21,7 +21,9 @@ const SHELL_FILES = [
   './',
   './index.html',
   './css/style.css',
+  './css/home.css',
   './js/game.js',
+  './js/home.js',
   './manifest.webmanifest',
   './icons/favicon-32.png',
   './icons/icon-192.png',

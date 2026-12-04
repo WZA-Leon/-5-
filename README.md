@@ -24,6 +24,10 @@ node tools/serve.js
 - 走到对应教室门前按 `E` / 点击互动按钮进入教室；教室门旁按 `E` 返回走廊。
 - 走廊右侧有消防栓，左侧有走廊灯开关；靠近后可交互，灯光会实时变暗/变亮，消防栓可开关并喷水。
 - 右上角楼层地图会标记当前楼层与所在/门前教室。
+- 进入游戏前会先看到 8-bit 主页（`css/home.css` + `js/home.js`）：`↑`/`↓`（或 `W`/`S`）选择，`Enter`/`Space` 确认，`Esc` 关闭子面板。
+- 主页可打开「游戏设置」（声音 / 像素画质 / 操作提示 / 清除本地数据）与「成就」（7 个成就，进度存 `localStorage['kt10.achv']`）。
+- 游戏中按 `Esc` 或点右上角菜单按钮打开暂停菜单：继续 / 返回主页；主页显示时主循环暂停 update。
+- 设置持久化在 `localStorage['kt10.settings']`，页面加载时自动应用；声音与右上角声音按钮双向同步。
 
 ## 构建精灵表
 
@@ -58,7 +62,9 @@ node tools/check_project.js
 ```text
 index.html          Web / Tauri / PWA 入口（相对路径）
 css/style.css       页面与响应式 UI
+css/home.css        8-bit 主页 / 暂停 / 设置 / 成就皮肤
 js/game.js          游戏运行时（浏览器 API，无 Node 依赖）
+js/home.js          主页生命周期、设置、成就与暂停菜单
 assets/             生产精灵表
 roles/              原始角色参考图
 tools/              零依赖 Node 构建 / 切图 / 验证工具

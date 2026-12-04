@@ -18,6 +18,8 @@
   <meta name="format-detection" content="telephone=no" />
 
   <link rel="stylesheet" href="css/style.css" />
+  <!-- 8-bit 主页 / 暂停 / 设置 / 成就的皮肤，独立文件避免影响游戏内 UI -->
+  <link rel="stylesheet" href="css/home.css" />
 </head>
 <body>
   <button class="ui-btn corner" id="btn-fullscreen" type="button" aria-label="全屏" title="全屏">
@@ -79,6 +81,10 @@
       </button>
     </div>
 
+    <button class="menu" id="btn-menu" type="button" aria-label="打开暂停菜单" title="暂停菜单">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    </button>
+
     <div class="loading" id="loading">
       <div class="loading__spinner"></div>
       <p>正在布置校园…</p>
@@ -87,7 +93,111 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </main>
 
+  <!-- ==========================================================================
+       8-bit 主页：默认显示，开始游戏后隐藏。
+       皮肤见 css/home.css，逻辑（主页/暂停/设置/成就）见 js/home.js。
+       ========================================================================== -->
+  <div class="home is-open" id="home" role="dialog" aria-modal="true" aria-labelledby="home-title" tabindex="-1">
+    <div class="home__inner">
+      <div class="home__card">
+        <p class="home__eyebrow" aria-hidden="true">KT10 · CORRIDOR WALK</p>
+        <h1 class="home__title" id="home-title">课间十分钟</h1>
+        <p class="home__subtitle">下课铃响了，去走廊和教室里转一转。</p>
+
+        <nav class="home__menu" id="home-menu" aria-label="主菜单">
+          <button class="pixel-btn pixel-btn--primary" id="btn-start" type="button" aria-label="开始游戏">
+            <span class="pixel-btn__mark" aria-hidden="true">▶</span>开始游戏
+          </button>
+          <button class="pixel-btn" id="btn-settings" type="button" aria-label="打开游戏设置">
+            <span class="pixel-btn__mark" aria-hidden="true">▶</span>游戏设置
+          </button>
+          <button class="pixel-btn" id="btn-achievements" type="button" aria-label="查看成就">
+            <span class="pixel-btn__mark" aria-hidden="true">▶</span>查看成就
+          </button>
+        </nav>
+
+        <p class="home__keys">
+          <kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 确认 · <kbd>Esc</kbd> 返回
+        </p>
+      </div>
+      <p class="home__foot">零依赖 · 纯 Canvas · 支持离线游玩</p>
+    </div>
+
+    <!-- 设置面板 -->
+    <section class="home__sheet" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <div class="home__card home__card--sheet">
+        <p class="home__eyebrow" aria-hidden="true">SETTINGS</p>
+        <h2 class="home__title home__title--sm" id="settings-title">游戏设置</h2>
+
+        <div class="setting">
+          <div class="setting__text">
+            <span class="setting__label">声音</span>
+            <span class="setting__desc">脚步声与互动音效，与右上角声音按钮同步</span>
+          </div>
+          <button class="pixel-switch" id="set-sound" type="button" role="switch" aria-checked="true" aria-label="声音开关">开</button>
+        </div>
+
+        <div class="setting">
+          <div class="setting__text">
+            <span class="setting__label">像素缩放</span>
+            <span class="setting__desc">低画质会限制分辨率并像素化画布，更省电</span>
+          </div>
+          <div class="pixel-seg" id="set-quality" role="radiogroup" aria-label="像素缩放画质">
+            <button class="pixel-seg__btn" type="button" role="radio" aria-checked="true" data-quality="high" aria-label="高画质">高</button>
+            <button class="pixel-seg__btn" type="button" role="radio" aria-checked="false" data-quality="low" aria-label="低画质，像素化">低</button>
+          </div>
+        </div>
+
+        <div class="setting">
+          <div class="setting__text">
+            <span class="setting__label">操作提示</span>
+            <span class="setting__desc">是否显示画面顶部的按键提示</span>
+          </div>
+          <button class="pixel-switch" id="set-hint" type="button" role="switch" aria-checked="true" aria-label="操作提示开关">开</button>
+        </div>
+
+        <div class="home__sheet-actions">
+          <button class="pixel-btn pixel-btn--danger" id="btn-clear" type="button" aria-label="清除本地数据，需要点击两次确认">清除本地数据</button>
+          <button class="pixel-btn" id="btn-settings-back" type="button" aria-label="返回主菜单">返回</button>
+        </div>
+        <p class="home__note" id="settings-note" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 成就面板 -->
+    <section class="home__sheet" id="achievements" role="dialog" aria-modal="true" aria-labelledby="achv-title" hidden>
+      <div class="home__card home__card--sheet">
+        <p class="home__eyebrow" aria-hidden="true">ACHIEVEMENTS</p>
+        <h2 class="home__title home__title--sm" id="achv-title">成就</h2>
+        <p class="home__sheet-sub"><span id="achv-count">0 / 7</span> 已解锁</p>
+        <ul class="achv-list" id="achv-list"></ul>
+        <div class="home__sheet-actions">
+          <button class="pixel-btn" id="btn-achievements-back" type="button" aria-label="返回主菜单">返回</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 游戏内暂停菜单：Esc 或右上角菜单按钮打开 -->
+  <div class="pause" id="pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" tabindex="-1" hidden>
+    <div class="home__card pause__card">
+      <p class="home__eyebrow" aria-hidden="true">PAUSED</p>
+      <h2 class="home__title home__title--sm" id="pause-title">游戏暂停</h2>
+      <p class="home__subtitle">走廊里的一切都停下来了。</p>
+      <nav class="pause__menu" aria-label="暂停菜单">
+        <button class="pixel-btn pixel-btn--primary" id="btn-resume" type="button" aria-label="继续游戏">
+          <span class="pixel-btn__mark" aria-hidden="true">▶</span>继续
+        </button>
+        <button class="pixel-btn" id="btn-return-home" type="button" aria-label="返回主页">
+          <span class="pixel-btn__mark" aria-hidden="true">▶</span>返回主页
+        </button>
+      </nav>
+      <p class="home__keys"><kbd>Esc</kbd> 继续游戏</p>
+    </div>
+  </div>
+
   <script src="js/game.js"></script>
+  <script src="js/home.js"></script>
   <script src="js/pwa.js"></script>
 </body>
 </html>
