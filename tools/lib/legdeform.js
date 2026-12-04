@@ -251,7 +251,30 @@ function createLegDeform(opts) {
     const hipX = s.hip[0];
     const hipY = s.hip[1] + stanceDrop + bobDown;
 
-    const sol = solveTwoBone([hipX, hipY], [tx, ty], s.L1, s.L2, {
+    // O) 膝弯上限：按余弦定理把「knee=maxKneeDeg」反推成最短可达距离 dMin，
+    // 若脚靶比它更近，就沿「髋→靶」方向把靶**外推**到 dMin 再解 IK。
+    // 这样膝弯严格 ≤ 上限，而且不会出现「截断角度导致骨长不一致」。
+    // 注意 dMin 必然 < Ltotal（= 地面线距离），所以外推只会把脚往地面方向挪、
+    // 不会穿到地面以下。
+    let txClamped = tx;
+    let tyClamped = ty;
+    const maxKnee = ik.maxKneeDeg;
+    if (Number.isFinite(maxKnee) && maxKnee > 0 && maxKnee < 180) {
+      // 膝弯 = 偏离伸直的角度；对应**内角** = π − 膝弯，
+      // 故 dMin² = L1² + L2² − 2·L1·L2·cos(π − 膝弯) = L1² + L2² + 2·L1·L2·cos(膝弯)
+      const cosInterior = -Math.cos(maxKnee * D2R);
+      const dMin = Math.sqrt(Math.max(0, s.L1 * s.L1 + s.L2 * s.L2 - 2 * s.L1 * s.L2 * cosInterior));
+      const dx = tx - hipX;
+      const dy = ty - hipY;
+      const d = Math.hypot(dx, dy);
+      if (d > 1e-6 && d < dMin) {
+        const k = dMin / d;
+        txClamped = hipX + dx * k;
+        tyClamped = hipY + dy * k;
+      }
+    }
+
+    const sol = solveTwoBone([hipX, hipY], [txClamped, tyClamped], s.L1, s.L2, {
       u0: s.u0,
       kneeForward: ik.kneeForward,
     });
@@ -384,8 +407,12 @@ function createLegDeform(opts) {
   }
 
   /**
-   * 渲染**单只鞋**（诊断 / 深度顺序自检用）。
-   * 鞋口锚点对齐该侧 IK 踝点，绕**该踝点**旋转 net 角（footDeg：跟随小腿 + 脚掌滚动）。
+   * 渲染**单只鞋**（诊断 / K 自检用）。
+   *
+   * 严格刚性绑定（缺陷 K）：鞋的位置只由该腿的 IK 踝点决定，
+   *   T_shoe = Translate(ankle_IK − ankle_rest) ∘ Rotate(netAngle, around ankle_rest)
+   * 不叠加任何「跟随裤脚」的位移；连通性由裤脚加长（cuffExtend）兜底。
+   * @returns {{img, pose, ankleRef: number[]}} ankleRef = 锚点 ankle_rest 经 T_shoe 的落点（应 ≡ ankle_IK）
    */
   function renderShoeSide(side, phase, ampPx, points = {}) {
     const s = sides[side];
@@ -400,33 +427,43 @@ function createLegDeform(opts) {
     const A1 = p.ankle;
     const tmp = blank();
     tmp.pasteOver(shoe.img, pyRound(A0[0] + dx - shoe.pivot[0]), pyRound(A0[1] + dyOff - shoe.pivot[1]));
-    // 鞋口：**位置**跟随裤脚（小腿刚性变换带走），**姿态**只叠加脚掌净角 footDeg。
-    // 旋转中心取鞋口上方 footPivotDy（默认 6px）：这样大角度时鞋口自身位移只有 ~3px，
-    // 始终埋在裤脚里（像素块化后也不会断开），而鞋尖/鞋跟照常大幅摆动。
-    const collarX = A0[0] + dx;
-    const collarY = A0[1] + dyOff;
-    const cx = collarX;
-    const cy = collarY - (ik.footPivotDy === undefined ? 6 : ik.footPivotDy);
-    const rot = rotAbout(cx, cy, p.footDeg * D2R);
-    const px = p.mShin[0] * collarX + p.mShin[1] * collarY + p.mShin[2];
-    const py = p.mShin[3] * collarX + p.mShin[4] * collarY + p.mShin[5];
-    const ax = cx + rot[0] * (collarX - cx) + rot[1] * (collarY - cy);
-    const ay = cy + rot[3] * (collarX - cx) + rot[4] * (collarY - cy);
-    const m = [rot[0], rot[1], rot[2] + (px - ax), rot[3], rot[4], rot[5] + (py - ay)];
-    return { img: warpAffine(tmp, m, W, H), pose: p };
+    // 严格刚性：绕静止踝点转 net 角，再平移到 IK 踝点
+    const rot = rotAbout(A0[0], A0[1], p.footDeg * D2R);
+    const m = [rot[0], rot[1], rot[2] + (A1[0] - A0[0]), rot[3], rot[4], rot[5] + (A1[1] - A0[1])];
+    // 锚点经 T_shoe 的落点（自检用，理论上精确等于 A1）
+    const ankleRef = [
+      m[0] * A0[0] + m[1] * A0[1] + m[2],
+      m[3] * A0[0] + m[4] * A0[1] + m[5],
+    ];
+    return { img: warpAffine(tmp, m, W, H), pose: p, ankleRef };
+  }
+
+  /**
+   * 深度顺序 = **屏幕侧**规则（用户确认）：
+   *   row0（朝左）里，屏幕**左边**的鞋在最上层；row1 = row0 逐像素镜像自动满足。
+   * row0 合成时 shoes 层整体水平翻转，所以「canonical x 越大 → 屏幕 x 越小」：
+   * 按 canonical x 升序绘制即可。这里把顺序抽成独立函数，便于让 c0 复用 c1 的顺序（缺陷 M）。
+   * @returns {string[]} 绘制顺序（先→后，最后的在最上层）
+   */
+  function shoeOrder(phase, ampPx, opts2 = {}) {
+    const swapPlacement = !!opts2.swapOrder;
+    const align = (cfg.shoe && cfg.shoe.align_dx) || { l: 0, r: 0 };
+    const xs = ['l', 'r'].map((side) => {
+      const placeSide = swapPlacement ? (side === 'l' ? 'r' : 'l') : side;
+      const p = pose(phase, ampPx)[side];
+      return { side, x: p.ankle[0] + (align[placeSide] || 0) };
+    });
+    xs.sort((a, b) => a.x - b.x);
+    return xs.map((v) => v.side);
   }
 
   /**
    * 渲染鞋（双腿）。
    *
-   * 深度顺序 = **屏幕侧**规则（用户确认的正确规则）：
-   *   row0（朝左）里，屏幕**左边**的鞋在最上层；row1 = row0 的逐像素镜像，自动满足。
-   * 因为 row0 的合成会把这层 shoes 整体水平翻转（hero.json `{src:'shoes', flip:true}`），
-   * 所以「canonical x 越大 → 翻转后屏幕 x 越小」：按 canonical x **升序**绘制
-   * （最小的先画、最大的最后画）即可让屏幕左侧的鞋压在上面。
-   * 这条规则按每帧实际位置动态判定，所以两腿交叉的相位也正确。
+   * 深度顺序默认按屏幕侧规则动态判定；opts2.order 可**强制**指定绘制顺序
+   * （缺陷 M：静止帧 c0 必须与走路第 1 帧 c1 的前后关系一致）。
    * `swapOrder` 只交换左右**摆放偏移**（align_dx/dy），不参与深度判定。
-   * @returns {{img: Image, order: Array}} order 为实际绘制顺序（含各自 anchor x）
+   * @returns {{img, order, poses}} order 为实际绘制顺序
    */
   function renderShoes(phase, ampPx, opts2 = {}) {
     const swapPlacement = !!opts2.swapOrder;
@@ -435,26 +472,37 @@ function createLegDeform(opts) {
     const align = sh.align_dx || { l: 0, r: 0 };
     const dyCfg = sh.dy || { l: 0, r: 0 };
 
-    const items = ['l', 'r'].map((side) => {
+    const draw = opts2.order && opts2.order.length === 2 ? opts2.order.slice() : shoeOrder(phase, ampPx, opts2);
+    const imgOf = {};
+    for (const side of ['l', 'r']) {
       const other = side === 'l' ? 'r' : 'l';
       const placeSide = swapPlacement ? other : side;
-      const r = renderShoeSide(side, phase, ampPx, {
+      imgOf[side] = renderShoeSide(side, phase, ampPx, {
         dx: align[placeSide] || 0,
         dy: dyCfg[placeSide] || 0,
         mirror: mirrorFront && side === 'r',
-      });
-      // 该鞋的 canonical 锚点 x（用于屏幕侧深度排序）
-      const anchorX = r.pose.ankle[0] + (align[placeSide] || 0);
-      return { side, img: r.img, x: anchorX };
-    });
-    items.sort((a, b) => a.x - b.x); // canonical x 升序 → 最后画的 canonical 最大 = 屏幕最左 = 最上层
+      }).img;
+    }
 
-    const out = items[0].img.clone();
-    for (let i = 1; i < items.length; i++) out.pasteOver(items[i].img, 0, 0);
-    return { img: out, order: items.map((it) => ({ side: it.side, x: it.x })), poses: pose(phase, ampPx) };
+    const out = imgOf[draw[0]].clone();
+    for (let i = 1; i < draw.length; i++) out.pasteOver(imgOf[draw[i]], 0, 0);
+    return { img: out, order: draw, poses: pose(phase, ampPx) };
   }
 
-  return { renderLegs, renderShoes, renderShoeSide, renderSide, pose, ik, sides, L1, L2, Ltotal, band };
+  return {
+    renderLegs,
+    renderShoes,
+    renderShoeSide,
+    renderSide,
+    shoeOrder,
+    pose,
+    ik,
+    sides,
+    L1,
+    L2,
+    Ltotal,
+    band,
+  };
 }
 
 module.exports = { createLegDeform, rotAbout, invert2x3 };

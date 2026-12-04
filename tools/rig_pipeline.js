@@ -196,9 +196,9 @@ function buildIkFrames(cfg) {
   const k = Math.max(1, Math.round(pixelCfg.k));
 
   /** 一帧的全部分层（已 toFinal + 贴地） */
-  const layerSet = (phase, ampPx = amp) => {
+  const layerSet = (phase, ampPx = amp, opts3 = {}) => {
     const legs = deform.renderLegs(phase, ampPx);
-    const shoes = deform.renderShoes(phase, ampPx);
+    const shoes = deform.renderShoes(phase, ampPx, { order: opts3.order });
     const torso = rig.renderTorso();
     const armfar = rig.renderArms(phase, 'far');
     const armnear = rig.renderArms(phase, 'near');
@@ -237,6 +237,7 @@ function buildIkFrames(cfg) {
         const v = deform.renderShoes(phase, ampPx, {
           swapOrder: !!spec.swapOrder,
           mirrorFront: !!spec.mirrorFront,
+          order: opts3.order,
         });
         layers[name] = mv(rig.toFinal(v.img, metrics));
       }
@@ -252,8 +253,10 @@ function buildIkFrames(cfg) {
   }
 
   // 静止帧：必须用 amp=0 的独立渲染（直腿、抬脚 0），不能用 walk 帧的图层
-  // （walk[0] 的 amp=10 会让一条腿抬起约 7px，静止帧就会弯 —— 缺陷 D）
-  const idle = layerSet(0, 0);
+  // （walk[0] 的 amp 会让一条腿抬起，静止帧就会弯 —— 缺陷 D）
+  // 缺陷 M：静止帧的两鞋前后关系必须与走路第 1 帧一致 → 强制复用 c1(phase 0, amp) 的绘制顺序
+  const canonicalOrder = deform.shoeOrder(0, amp);
+  const idle = layerSet(0, 0, { order: canonicalOrder });
   const idleFrame = { ...idle.layers };
   for (const [key, variant] of Object.entries(cfg.idle.override || {})) {
     if (!idle.layers[variant]) throw new Error(`idle.override 引用了不存在的图层 ${variant}`);

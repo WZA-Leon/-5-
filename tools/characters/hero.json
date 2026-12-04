@@ -94,23 +94,24 @@
     "offset_r_x": 3
   },
   "leg": {
-    "amp": 14,
+    "amp": 11,
     "hip_shift_l_x": -6
   },
   "ik": {
     "thighRatio": 0.52,
-    "lift": 20,
-    "liftSkew": 0.15,
+    "lift": 18,
+    "liftSkew": 0.3,
     "band": 24,
     "kneeForward": 1,
-    "footAngle": 0.7,
+    "footAngle": 0,
     "strideScale": 1,
-    "footRoll": 56,
-    "footClamp": 30,
+    "footRoll": 20,
+    "footClamp": 20,
     "hipBob": 2,
     "easing": 0.35,
-    "rollSharp": 16,
-    "footPivotDy": 0
+    "rollSharp": 4,
+    "footPivotDy": 0,
+    "maxKneeDeg": 45
   },
   "pixel": {
     "k": 4,
