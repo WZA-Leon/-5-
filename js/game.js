@@ -107,7 +107,7 @@
   const CLASSROOM_W = R(1200);          // 900
   const PLAYGROUND_W = 2100;
   const CORRIDOR_DOOR_X = [R(520), R(1180), R(1780)]; // 390 / 885 / 1335
-  const STAIR_X = R(2390);                            // 1793
+  const STAIR_X = R(2300);                            // 1725（楼梯井约 208 宽，避开走廊尽头）
   const SWITCH_X = R(300);                            // 225
   const HYDRANT_X = R(2060);                          // 1545
   const BAY = R(260);                                 // 195
@@ -117,9 +117,7 @@
   const SPRITE_FEET_RATIO = 452 / 460;
   const SPEED = R(150);                               // 113 px/s
 
-  /* 1F 走廊向右延伸一段，容纳「下行 0F」的楼梯间（原有 1/2/3 班等位置不变） */
-  const DOWN_STAIR_X = 2340;
-  const FLOOR1_W = 2500;
+  /* 楼梯间：每层只有一座楼梯，左边下行、右边上行（原来 1F 为下行单独拉长的一段已撤掉） */
 
   /* 0F 操场布局 */
   const PLAY_HORIZON = 150;   // 天空/地面分界
@@ -835,7 +833,7 @@
   let decor = [];
 
   function rebuildCorridor(floor) {
-    WORLD_W = floor === 1 ? FLOOR1_W : CORRIDOR_W;
+    WORLD_W = CORRIDOR_W;
     features = [];
     backDesks = [];
     foreDesks = [];
@@ -853,11 +851,7 @@
     features.push({ type: 'hydrant', x: HYDRANT_X, floor: floor });
     features.push({ type: 'plant', x: R(400), bay: 0 });
     features.push({ type: 'plant', x: R(1320), bay: 1 });
-    features.push({ type: 'stairs', x: STAIR_X, floor: floor, toFloor: floor === 1 ? 2 : 1 });
-    if (floor === 1) {
-      // 1F 走廊右端延伸段：通往 0F 操场（与上 2F 的楼梯分开，交互不冲突）
-      features.push({ type: 'stairsDown', x: DOWN_STAIR_X, toFloor: 0 });
-    }
+    features.push({ type: 'stairs', x: STAIR_X, floor: floor, downFloor: floor - 1, upFloor: floor + 1 <= 2 ? floor + 1 : null });
     features.push({ type: 'corridorEnd', x: WORLD_W - 18 });
 
     interactables = rooms.map((room, i) => ({
@@ -865,11 +859,12 @@
     }));
     interactables.push({ kind: 'switch', x: SWITCH_X, radius: R(58) });
     interactables.push({ kind: 'hydrant', x: HYDRANT_X, radius: R(70) });
-    interactables.push({
-      kind: 'stairs', x: STAIR_X, radius: R(96), toFloor: floor === 1 ? 2 : 1,
-    });
-    if (floor === 1) {
-      interactables.push({ kind: 'stairsDown', x: DOWN_STAIR_X, radius: R(96), toFloor: 0 });
+    // 同一座楼梯：左半边往下、右半边往上，两个互动区互不重叠
+    if (floor > 0) {
+      interactables.push({ kind: 'stairs', x: STAIR_X - 48, radius: R(60), toFloor: floor - 1 });
+    }
+    if (floor < 2) {
+      interactables.push({ kind: 'stairs', x: STAIR_X + 48, radius: R(60), toFloor: floor + 1 });
     }
   }
 
@@ -1409,65 +1404,71 @@
     if (line2) cnText(line2, x + size[2] / 2, y + 21, 16, color2 || '#5a4a3a', 'center');
   }
 
-  /** 正面楼梯井：墙面里的门洞框景，洞内以透视阶梯明确表示上下方向。 */
-  function drawStairwell(f, up, label, subtitle) {
-    const cx = Math.round(f.x);
-    const baseY = FLOOR_Y;
-    const wallW = 156;
-    const wallTop = baseY - 154;
-    const openingW = 72;
-    const openingTop = wallTop + 22;
-    const openingX = cx - openingW / 2;
-    const openingH = baseY - openingTop;
-
-    // 连续墙体作为门洞所在的墙段
-    tileBand(['wall'], wallTop, baseY, cx - wallW / 2, cx + wallW / 2);
-    tileBand(['wall_top'], wallTop - 8, wallTop, cx - wallW / 2 - 4, cx + wallW / 2 + 4);
-
-    // 门洞深处：暗色墙面与后墙，给台阶明确的“向里”空间
-    rect(openingX, openingTop, openingW, openingH, '#303e3a');
-    rect(openingX + 8, openingTop + 8, openingW - 16, openingH - 8, '#42534b');
-    rect(openingX + 8, openingTop + 8, openingW - 16, 6, '#29332f');
-
-    // 台阶正面视图：顶端窄、近端宽；上行向画面深处收束，下行反过来
-    const steps = 6;
-    const topY = openingTop + 18;
-    const stairBottom = baseY - 8;
-    const rise = Math.floor((stairBottom - topY) / steps);
-    const topW = up ? 26 : 54;
-    const bottomW = up ? 54 : 26;
-    for (let i = 0; i < steps; i++) {
-      const t = (i + 1) / steps;
-      const y = stairBottom - (i + 1) * rise;
-      const w = Math.round(bottomW + (topW - bottomW) * t);
-      const x = Math.round(cx - w / 2);
-      const h = rise + 1;
-      rect(x, y, w, h, i % 2 ? '#9a7044' : '#ad8050');
-      rect(x, y, w, 3, '#d5ad70');
-      rect(x, y + h - 2, w, 2, '#674a35');
-    }
-    // 近端门槛与两侧墙垛压住楼梯边，强化“从门洞里看进去”的关系
-    rect(cx - openingW / 2, baseY - 6, openingW, 6, '#b9a27d');
-    rect(cx - wallW / 2, openingTop, 8, openingH, '#9d8b6d');
-    rect(cx + wallW / 2 - 8, openingTop, 8, openingH, '#9d8b6d');
-    rect(cx - wallW / 2, wallTop, 8, baseY - wallTop, '#c9b899');
-    rect(cx + wallW / 2 - 8, wallTop, 8, baseY - wallTop, '#c9b899');
-    rect(cx - wallW / 2, wallTop, wallW, 8, '#d8c9a9');
-    rect(cx - wallW / 2, wallTop, 3, 154, '#e7dcc3');
-    rect(cx + wallW / 2 - 3, wallTop, 3, 154, '#81725c');
-
-    // 方向牌挂在门洞左侧墙垛，避免压住门洞和楼梯主体。
-    drawSignAt(cx - wallW / 2 - 28, wallTop + 34, label, subtitle);
-  }
-
+  /**
+   * 一座楼梯：中间是当前楼层的休息平台，左边台阶往左越走越低（下楼），
+   * 右边台阶往右越走越高（上楼）。逐级画实心踏面，剖面关系一眼能看懂。
+   */
   function drawStairs(f) {
-    const up = f.toFloor > (f.floor === 0 ? 0 : f.floor);
-    drawStairwell(f, up, (up ? '↑' : '↓') + f.toFloor + 'F', up ? '上楼' : '下楼');
-  }
+    const cx = Math.round(f.x);
+    const ow = 216;
+    const ox = cx - ow / 2;
+    const wellTop = FLOOR_Y - 150;
+    const run = 22;                       // 每级踏面宽
+    const rise = 10;                      // 每级升高
+    const landY = FLOOR_Y - 44;           // 休息平台踏面
+    const steps = 4;
+    const downName = f.downFloor == null ? null : (f.downFloor === 0 ? '操场' : f.downFloor + '楼');
+    const upName = f.upFloor == null ? null : f.upFloor + '楼';
 
-  /* --------------------------------------------- 1F 延伸段的下行楼梯间 --- */
-  function drawStairsDown(f) {
-    drawStairwell(f, false, '↓0F', '下操场');
+    // 凹进墙里的楼梯井：后墙由亮到暗，底部再压一层暗，做出进深
+    rect(ox, wellTop, ow, FLOOR_Y - wellTop, '#1d2521');
+    rect(ox + 3, wellTop + 3, ow - 6, FLOOR_Y - wellTop - 3, '#38453f');
+    rect(ox + 3, FLOOR_Y - 18, ow - 6, 18, '#202824');
+
+    // 左段：从平台往左，每级更低
+    for (let i = 1; i <= steps; i++) {
+      const x = cx - 13 - run * i;
+      const y = landY + rise * i;
+      rect(x, y, run, FLOOR_Y - y, '#8d6440');
+      rect(x, y, run, 3, '#c9a06a');          // 踏面高光
+      rect(x, y + 3, run, 2, '#a87c4e');
+      rect(x + run - 2, y, 2, FLOOR_Y - y, '#63432a'); // 踢面暗边
+    }
+    // 右段：从平台往右，每级更高（顶层没有上行，画成井里的实墙）
+    if (upName) {
+      for (let i = 1; i <= steps; i++) {
+        const x = cx + 13 + run * (i - 1);
+        const y = landY - rise * i;
+        rect(x, y, run, FLOOR_Y - y, '#8d6440');
+        rect(x, y, run, 3, '#c9a06a');
+        rect(x, y + 3, run, 2, '#a87c4e');
+        rect(x + run - 2, y, 2, FLOOR_Y - y, '#63432a');
+      }
+    } else {
+      // 顶层：平台右侧是井壁实墙（只盖右半边，别压掉左边的下行台阶）
+      const wallX = cx + 13;
+      const wallW = ox + ow - 3 - wallX;
+      rect(wallX, wellTop + 20, wallW, FLOOR_Y - wellTop - 20, '#2b3733');
+      rect(wallX, landY - 2, wallW, 2, '#3f4c46');
+    }
+    // 中间休息平台（与人物脚下的地面同高）
+    rect(cx - 13, landY, 26, FLOOR_Y - landY, '#9b7048');
+    rect(cx - 13, landY, 26, 3, '#e0b982');
+    rect(cx - 13, landY, 2, FLOOR_Y - landY, '#c9a06a');
+    rect(cx + 11, landY, 2, FLOOR_Y - landY, '#63432a');
+
+    // 井口：两侧墙垛 + 上沿横梁，把楼梯框在墙里
+    rect(ox - 8, wellTop - 8, ow + 16, 8, '#d8c9a9');
+    rect(ox - 8, wellTop - 1, ow + 16, 1, '#8f7f66');
+    rect(ox - 8, wellTop - 8, 8, FLOOR_Y - wellTop + 8, '#c9b899');
+    rect(ox + ow, wellTop - 8, 8, FLOOR_Y - wellTop + 8, '#8f7f66');
+    rect(ox - 1, wellTop, 1, FLOOR_Y - wellTop, '#151a24');
+    rect(ox + ow, wellTop, 1, FLOOR_Y - wellTop, '#151a24');
+
+    // 上沿暗带里写方向：左 ↓（下楼）右 ↑（上楼）
+    rect(ox, wellTop, ow, 20, '#151a24');
+    if (downName) cnText('↓' + downName, ox + 12, wellTop + 3, 16, MAT.chalk, 'left');
+    if (upName) cnText('↑' + upName, ox + ow - 12 - textWidth('↑' + upName), wellTop + 3, 16, MAT.chalk, 'left');
   }
 
   function drawCorridorEnd(x) {
@@ -1695,7 +1696,6 @@
         case 'hydrant': drawHydrant(f); break;
         case 'plant': drawPlant(f); break;
         case 'stairs': drawStairs(f); break;
-        case 'stairsDown': drawStairsDown(f); break;
         case 'corridorEnd': drawCorridorEnd(f.x); break;
         default: break;
       }
@@ -1931,7 +1931,7 @@
   function changeFloor(to) {
     if (state.locked || state.transition) return;
     const fromPlay = state.scene === 'playground';
-    const entryX = to === 0 ? PLAY_ENTRY_X : fromPlay ? DOWN_STAIR_X - R(118) : STAIR_X - R(118);
+    const entryX = to === 0 ? PLAY_ENTRY_X : STAIR_X - R(118);
     const caption = to === 0 ? '0F · 操场' : to === 2 ? '2F · 二楼' : '1F · 一楼';
     startTransition({
       outMs: FADE.floor.out,
@@ -1999,8 +1999,7 @@
     if (!it) return '';
     switch (it.kind) {
       case 'door': return '进入 ' + it.room + ' 班';
-      case 'stairs': return it.toFloor === 2 ? '上 2F 二楼' : '下 1F 一楼';
-      case 'stairsDown': return '下 0F 操场';
+      case 'stairs': return it.toFloor === 2 ? '上 2F 二楼' : it.toFloor === 0 ? '下 0F 操场' : '下 1F 一楼';
       case 'playStair': return '回 1F 教学楼';
       case 'switch': return state.lights[state.floor] ? '关掉走廊灯' : '打开走廊灯';
       case 'hydrant': return state.hydrants[state.floor] ? '关闭消防栓' : '检查消防栓';
@@ -2078,7 +2077,7 @@
     ach('interact', { kind: it.kind });
     if (it.kind === 'door') enterRoom(it.room);
     else if (it.kind === 'exit') exitRoom();
-    else if (it.kind === 'stairs' || it.kind === 'stairsDown' || it.kind === 'playStair') changeFloor(it.toFloor);
+    else if (it.kind === 'stairs' || it.kind === 'playStair') changeFloor(it.toFloor);
     else if (it.kind === 'switch') toggleLights();
     else if (it.kind === 'hydrant') toggleHydrant();
     else if (it.kind === 'equipDoor') toggleEquip();
@@ -2521,7 +2520,7 @@
     ok('1F 房间 1/2/3', FLOOR_ROOMS[1].join(',') === '1,2,3');
     ok('2F 房间 4/5/6', FLOOR_ROOMS[2].join(',') === '4,5,6');
     ok('门位置不变', CORRIDOR_DOOR_X.join(',') === '390,885,1335', CORRIDOR_DOOR_X.join(','));
-    ok('1F 走廊宽度 2500', (state.floor = 1, rebuildCorridor(1), WORLD_W === 2500), WORLD_W);
+    ok('1F 走廊宽度 1950', (state.floor = 1, rebuildCorridor(1), WORLD_W === 1950), WORLD_W);
     ok('2F 走廊宽度 1950', (rebuildCorridor(2), WORLD_W === 1950), WORLD_W);
     rebuildCorridor(1);
     state.floor = 1;
@@ -2625,10 +2624,10 @@
     settle(2000);
     ok('回到走廊', state.scene === 'corridor' && state.room === null);
 
-    // 上 2F
-    state.heroX = STAIR_X;
+    // 上 2F：同一座楼梯的右半边
+    state.heroX = STAIR_X + 48;
     syncAction();
-    ok('楼梯互动去 2F', state.action && state.action.toFloor === 2);
+    ok('楼梯右半边去 2F', state.action && state.action.toFloor === 2, state.action && state.action.toFloor);
     changeFloor(2);
     settle(2000);
     ok('上到 2F', state.floor === 2 && state.scene === 'corridor', 'floor=' + state.floor);
@@ -2638,10 +2637,12 @@
     changeFloor(1);
     settle(2000);
     ok('回到 1F', state.floor === 1);
-    ok('1F 有下行 0F 楼梯', interactables.some((it) => it.kind === 'stairsDown' && it.toFloor === 0));
+    ok('1F 有下行 0F 楼梯', interactables.some((it) => it.kind === 'stairs' && it.toFloor === 0));
+    ok('每层只有一座楼梯', interactables.filter((it) => it.kind === 'stairs').length === 2,
+      interactables.filter((it) => it.kind === 'stairs').map((it) => it.toFloor).join(','));
 
-    // 下 0F 操场
-    state.heroX = DOWN_STAIR_X;
+    // 下 0F 操场：同一座楼梯的左半边
+    state.heroX = STAIR_X - 48;
     syncAction();
     ok('下行楼梯标签', state.action && actionLabel(state.action) === '下 0F 操场', actionLabel(state.action));
     changeFloor(0);
