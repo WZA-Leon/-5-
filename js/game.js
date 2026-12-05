@@ -877,31 +877,33 @@
     WORLD_W = CLASSROOM_W;
     features = [
       { type: 'door', x: R(82), exit: true, bay: 0, label: '走廊' },
-      { type: 'window', x: R(300), bay: 0 },
-      { type: 'board', x: R(600), bay: room, lines: ROOM_INFO[room].lines },
-      { type: 'window', x: R(880), bay: 1 },
-      { type: 'cabinet', x: R(1090), bay: 2 },
-      { type: 'plant', x: R(1010), bay: 3 },
+      { type: 'window', x: 180, bay: 0 },
+      { type: 'board', x: CLASSROOM_W / 2, bay: room },
+      { type: 'window', x: CLASSROOM_W - 180, bay: 1 },
+      { type: 'plant', x: CLASSROOM_W - 120, bay: 2 },
+      { type: 'cabinet', x: CLASSROOM_W - 55, bay: 3 },
     ];
     interactables = [{ kind: 'exit', x: R(82), radius: R(78) }];
 
     const rnd = mulberry32(9000 + room * 131);
     backDesks = [];
-    for (let i = 0; i < 6; i++) {
-      backDesks.push({
-        x: R(180 + i * 150),
-        y: FLOOR_Y + R(26) + Math.round(rnd() * 5 - 2.5),
-        s: 0.9 + rnd() * 0.1,
-        chair: true,
-        clutter: rnd(),
-      });
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 3; col++) {
+        backDesks.push({
+          x: 175 + col * 230 + row * 12,
+          y: FLOOR_Y + 22 + row * 36 + Math.round(rnd() * 3 - 1.5),
+          s: row === 0 ? 0.9 : 1.02,
+          chair: true,
+          clutter: rnd(),
+        });
+      }
     }
     foreDesks = [];
-    for (let i = 0; i < 5; i++) {
+    for (let col = 0; col < 4; col++) {
       foreDesks.push({
-        x: R(225 + i * 205),
-        y: FLOOR_Y + R(146) + Math.round(rnd() * 7),
-        s: 1.5 + rnd() * 0.1,
+        x: 90 + col * 240,
+        y: FLOOR_Y + R(146),
+        s: 1.48,
         chair: false,
         clutter: rnd(),
       });
@@ -1324,14 +1326,11 @@
     const size = Props.rect('chalkboard');
     const w = size[2] * k;
     const h = size[3] * k;
-    const x = Math.round(f.x - w / 2);
+    const cx = Math.round(f.x);
+    const x = cx - w / 2;
     const y = FLOOR_Y - R(40) - h;
     Props.blit('chalkboard', x, y, k);
-
-    const lines = f.lines || ['课间十分钟', '记得喝水哦'];
-    // 板书叠在黑板中段（避开精灵自带的太阳/山峰粉笔画）
-    cnText(lines[0], x + 16, y + 34, 16, MAT.chalk, 'left');
-    cnText(lines[1], x + 16, y + 58, 16, rgba(MAT.chalk, 0.92), 'left');
+    // 板书目前按用户要求清空：板面留白，不叠文字或装饰。
   }
 
   /* ------------------------------------------------------- 布告栏 --- */
@@ -1410,30 +1409,65 @@
     if (line2) cnText(line2, x + size[2] / 2, y + 21, 16, color2 || '#5a4a3a', 'center');
   }
 
+  /** 正面楼梯井：墙面里的门洞框景，洞内以透视阶梯明确表示上下方向。 */
+  function drawStairwell(f, up, label, subtitle) {
+    const cx = Math.round(f.x);
+    const baseY = FLOOR_Y;
+    const wallW = 156;
+    const wallTop = baseY - 154;
+    const openingW = 72;
+    const openingTop = wallTop + 22;
+    const openingX = cx - openingW / 2;
+    const openingH = baseY - openingTop;
+
+    // 连续墙体作为门洞所在的墙段
+    tileBand(['wall'], wallTop, baseY, cx - wallW / 2, cx + wallW / 2);
+    tileBand(['wall_top'], wallTop - 8, wallTop, cx - wallW / 2 - 4, cx + wallW / 2 + 4);
+
+    // 门洞深处：暗色墙面与后墙，给台阶明确的“向里”空间
+    rect(openingX, openingTop, openingW, openingH, '#303e3a');
+    rect(openingX + 8, openingTop + 8, openingW - 16, openingH - 8, '#42534b');
+    rect(openingX + 8, openingTop + 8, openingW - 16, 6, '#29332f');
+
+    // 台阶正面视图：顶端窄、近端宽；上行向画面深处收束，下行反过来
+    const steps = 6;
+    const topY = openingTop + 18;
+    const stairBottom = baseY - 8;
+    const rise = Math.floor((stairBottom - topY) / steps);
+    const topW = up ? 26 : 54;
+    const bottomW = up ? 54 : 26;
+    for (let i = 0; i < steps; i++) {
+      const t = (i + 1) / steps;
+      const y = stairBottom - (i + 1) * rise;
+      const w = Math.round(bottomW + (topW - bottomW) * t);
+      const x = Math.round(cx - w / 2);
+      const h = rise + 1;
+      rect(x, y, w, h, i % 2 ? '#9a7044' : '#ad8050');
+      rect(x, y, w, 3, '#d5ad70');
+      rect(x, y + h - 2, w, 2, '#674a35');
+    }
+    // 近端门槛与两侧墙垛压住楼梯边，强化“从门洞里看进去”的关系
+    rect(cx - openingW / 2, baseY - 6, openingW, 6, '#b9a27d');
+    rect(cx - wallW / 2, openingTop, 8, openingH, '#9d8b6d');
+    rect(cx + wallW / 2 - 8, openingTop, 8, openingH, '#9d8b6d');
+    rect(cx - wallW / 2, wallTop, 8, baseY - wallTop, '#c9b899');
+    rect(cx + wallW / 2 - 8, wallTop, 8, baseY - wallTop, '#c9b899');
+    rect(cx - wallW / 2, wallTop, wallW, 8, '#d8c9a9');
+    rect(cx - wallW / 2, wallTop, 3, 154, '#e7dcc3');
+    rect(cx + wallW / 2 - 3, wallTop, 3, 154, '#81725c');
+
+    // 方向牌挂在门洞左侧墙垛，避免压住门洞和楼梯主体。
+    drawSignAt(cx - wallW / 2 - 28, wallTop + 34, label, subtitle);
+  }
+
   function drawStairs(f) {
     const up = f.toFloor > (f.floor === 0 ? 0 : f.floor);
-    const name = up ? 'stair_up' : 'stair_down';
-    const k = 2;
-    const size = Props.rect(name);
-    const w = size[2] * k;
-    const h = size[3] * k;
-    const x = Math.round(f.x - w / 2);
-    const y = FLOOR_Y - h;
-    Props.blit(name, x, y, k);
-    // 指示牌挂在楼梯左侧的墙上（避开顶部提示条，不压住楼梯图）
-    drawSignAt(f.x - 104, FLOOR_Y - 124, (up ? '↑' : '↓') + f.toFloor + 'F', up ? '上楼' : '下楼');
+    drawStairwell(f, up, (up ? '↑' : '↓') + f.toFloor + 'F', up ? '上楼' : '下楼');
   }
 
   /* --------------------------------------------- 1F 延伸段的下行楼梯间 --- */
   function drawStairsDown(f) {
-    const k = 2;
-    const size = Props.rect('stair_down');
-    const w = size[2] * k;
-    const h = size[3] * k;
-    const x = Math.round(f.x - w / 2);
-    const y = FLOOR_Y - h;
-    Props.blit('stair_down', x, y, k);
-    drawSignAt(f.x - 104, FLOOR_Y - 124, '↓0F', '下操场');
+    drawStairwell(f, false, '↓0F', '下操场');
   }
 
   function drawCorridorEnd(x) {
@@ -1467,13 +1501,13 @@
      讲台目前没有对应精灵资产：用 tiles 的 desk 瓦片 1:1 拼一段台面，
      不再画 canvas 图元。                                                   */
   function drawPodium(f) {
-    const x = Math.round(f.x);
+    const cx = Math.round(f.x);
     const baseY = FLOOR_Y;
     const w = 96;
-    for (let i = 0; i < 6; i++) {
-      Tiles.put('desk', x - w / 2 + i * TILE, baseY - TILE * 2);
-      Tiles.put('desk', x - w / 2 + i * TILE, baseY - TILE);
-    }
+    const x = cx - w / 2;
+    // 讲台正面用桌面瓦片拼成完整矩形，逐块按同一基准对齐黑板中心。
+    for (let i = 0; i < 6; i++) Tiles.put('desk', x + i * TILE, baseY - TILE * 2);
+    for (let i = 0; i < 6; i++) Tiles.put('desk', x + i * TILE, baseY - TILE);
   }
 
   /* ==========================================================================
@@ -1694,7 +1728,9 @@
     }
     for (const f of features) {
       if (f.type === 'board') {
-        drawClock(f.x + R(104), FLOOR_Y - R(196));
+        const boardH = Props.rect('chalkboard')[3] * 2;
+        const boardTop = FLOOR_Y - R(40) - boardH;
+        drawClock(f.x, boardTop - 16);
         drawPodium(f);
       }
     }

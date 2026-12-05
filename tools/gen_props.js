@@ -601,7 +601,7 @@ function paintSignBoard(s) {
   addOutline(s);
 }
 
-/** 黑板：木框 + 深绿板面 + 固定粉笔画 + 粉笔槽 */
+/** 黑板：木框 + 完全空白的深绿板面 + 粉笔槽（板书由场景选择是否绘制） */
 function paintChalkboard(s) {
   // 外框
   s.rect(2, 2, 92, 60, C.wood_d);
@@ -616,37 +616,7 @@ function paintChalkboard(s) {
   s.vline(8, 8, 51, C.grn_l);
   s.rect(82, 8, 6, 44, C.grn_d);
   s.rect(8, 46, 80, 6, C.grn_d);
-  // 固定粉笔画：太阳 + 山 + 波浪线 + 星星
-  // 太阳
-  for (let y = 14; y <= 28; y++) {
-    for (let x = 14; x <= 30; x++) {
-      const dx = x - 22;
-      const dy = y - 21;
-      if (dx * dx + dy * dy <= 30) s.set(x, y, C.chalk);
-    }
-  }
-  s.set(20, 19, C.grn);
-  s.set(21, 18, C.grn);
-  // 山
-  for (let i = 0; i < 18; i++) {
-    const x = 40 + i;
-    const h = Math.floor(i / 2);
-    s.vline(x, 42 - h, 42, C.chalk);
-  }
-  for (let i = 0; i < 14; i++) {
-    const x = 56 + i;
-    const h = Math.floor(i / 2);
-    s.vline(x, 42 - h, 42, C.chalk);
-  }
-  // 波浪线
-  for (let i = 0; i < 22; i++) {
-    s.set(14 + i, 48 + (i % 4 < 2 ? 0 : 1), C.chalk_d);
-  }
-  // 星星
-  s.set(74, 14, C.chalk);
-  s.set(73, 15, C.chalk);
-  s.set(75, 15, C.chalk);
-  s.set(74, 16, C.chalk);
+  // 板面保持空白；不在素材里烘焙文字或装饰，避免和运行时板书重叠错位。
   // 粉笔槽
   s.hline(4, 91, 56, C.wood_l);
   s.hline(4, 91, 57, C.wood_m);
