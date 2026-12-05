@@ -131,16 +131,16 @@
   const PLAY_BLEACH_X = 1720; // 看台
 
   /* ----------------------------------------------------------- 时间系统 ---
-     CYCLE_SIM: 一个循环的游戏分钟数（60× 下 480 游戏分钟 = 8 分钟真实）。
-     SPAN_CLOCK: 循环内时钟走完一整天（06:00 → 次日 06:00，24 小时），
-                 所以「1 游戏分钟 = 3 分钟时钟」，一天 ≈ 8 分钟真实。
-     调度关键帧的 p 也按同一个 24h 轴取，因此 06:00 首尾同色，循环无跳变。   */
+      时间已停用：时钟固定在 TIME.FROZEN_MIN，也就是 12:00 · 午后（最亮的白天），
+      HUD 只显示这个固定文本，速度设置已从首页移除。
+      天空图仍走 skySegmentIndex() 的时段逻辑，所以以后想恢复时间流逝，
+      只要让 state.clockMin 重新累加，天空会自动跨时段交叉淡入。   */
   const TIME = {
     START_CLOCK: 6 * 60,
     SPAN_CLOCK: 24 * 60,
     CYCLE_SIM: 480,
     HUD_EVERY: 0.5,               // HUD 时钟刷新间隔（秒）
-    DEFAULT_SPEED: 60,
+    FROZEN_MIN: 120,              // 循环内游戏分钟：120/480 = 0.25 → 12:00（light=1、lamp=0）
     SEGMENTS: [
       { at: 6 * 60, key: 'morning', name: '上午' },
       { at: 11 * 60, key: 'noon', name: '午后' },
@@ -755,8 +755,18 @@
   const buffer = document.createElement('canvas');
   buffer.width = LW;
   buffer.height = LH;
-  const C = buffer.getContext('2d', { alpha: false });
-  C.imageSmoothingEnabled = false;
+  const C0 = buffer.getContext('2d', { alpha: false });
+  C0.imageSmoothingEnabled = false;
+  /* C 是「当前绘制目标」。平时指向场景缓冲；画主角时临时指向 heroBuf，
+     这样主角单独合成，不吃场景的整套光照。 */
+  let C = C0;
+
+  /* 主角专用图层（透明底）：场景 + 主角分开合成 */
+  const heroBuf = document.createElement('canvas');
+  heroBuf.width = LW;
+  heroBuf.height = LH;
+  const HC = heroBuf.getContext('2d');
+  HC.imageSmoothingEnabled = false;
 
   /* ==========================================================================
      时间：状态 + 调色
@@ -801,16 +811,7 @@
     return sky;
   }
 
-  /** 首页设置里的时间流速（慢 30× / 标准 60× / 快 120× / 暂停 0） */
-  let speedOverride = null;
-  function timeSpeed() {
-    if (typeof speedOverride === 'number') return speedOverride;
-    if (window.HomeUI && typeof window.HomeUI.timeSpeed === 'function') {
-      const v = Number(window.HomeUI.timeSpeed());
-      if (Number.isFinite(v) && v >= 0) return v;
-    }
-    return TIME.DEFAULT_SPEED;
-  }
+  /* 时间流逝已停用：时钟恒为 TIME.FROZEN_MIN，没有任何速度来源。 */
 
   /* ==========================================================================
      场景数据（逻辑像素）
@@ -939,6 +940,7 @@
     frameTimer: 0,
     moving: false,
     camX: 0,
+    camPix: 0,                 // 所有视差层与主角共用同一个整数相机坐标
     targetX: null,
     keys: { left: false, right: false },
     touchDir: 0,
@@ -952,7 +954,7 @@
     action: null,
     actionKey: '',
     corridorReturn: { x: R(220), floor: 1 },
-    clockMin: 0,               // 循环内游戏分钟
+    clockMin: TIME.FROZEN_MIN, // 固定时钟，不再累加
     hudTimer: 0,
     playEquipOpen: false,
     playVisited: false,
@@ -1198,9 +1200,9 @@
 
   /* --------------------------------------------------------- 吊灯 ---
      固定像素 sprite（props.lamp 32×20，1:1）；放在墙之后绘制，
-     这样灯管可以垂到天花线以下、压住墙顶那条边，位置仍是「开间两格一盏」。 */
-  function drawCeilingLamps(sky) {
-    const lit = !(state.scene !== 'classroom' && !state.lights[state.floor]);
+     这样灯管可以垂到天花线以下、压住墙顶那条边，位置仍是「开间两格一盏」。
+     吊灯的暖光晕随时间变化的部分已删除（时间已停用），只剩 sprite 本身。 */
+  function drawCeilingLamps() {
     if (Props.map.lamp) {
       const size = Props.rect('lamp');
       const y = CEIL_Y - 14; // sprite 顶部=吸顶板，下移后灯管(14~17 行)落在 CEIL_Y 下方
@@ -1208,19 +1210,6 @@
         const x = i * BAY * 2;
         Props.blit('lamp', Math.round(x - size[2] / 2), y, 1);
       }
-    }
-    drawLampLight(sky, lit);
-  }
-
-  /* ------------------------------------------------------------- 灯光 ---
-     吊灯/灯管的暖光晕：这是「光照」层，不是素材；与 drawLightShafts 同类。 */
-  function drawLampLight(sky, lit) {
-    if (!lit || sky.lamp <= 0.12) return;
-    const a = Math.round(sky.lamp * 4) / 10;
-    for (let i = 0; i * BAY * 2 < WORLD_W + BAY * 2; i++) {
-      const x = i * BAY * 2;
-      rect(x - 32, CEIL_Y + 2, 64, 10, rgba(MAT.lamp, a * 0.45));
-      rect(x - 22, CEIL_Y + 12, 44, 16, rgba(MAT.lamp, a * 0.2));
     }
   }
 
@@ -1261,15 +1250,15 @@
     }
   }
 
-  /* ------------------------------------------------------------- 光斑 --- */
-  function drawLightShafts(sky) {
-    if (sky.light <= 0.03) return;
+  /* ------------------------------------------------------------- 光斑 ---
+     窗光强度固定（时间已停用），不再随时间段明暗变化。 */
+  function drawLightShafts() {
     for (const f of features) {
       if (f.type !== 'window') continue;
       const w = R(168);
       const x = f.x - w / 2;
       const top = FLOOR_Y - R(20);
-      const a = sky.light;
+      const a = 1; // 固定强度（原 sky.light 在午后本就等于 1）
       // 用几段平整色块拼出光柱，而不是半透明渐变，避免脏边
       const steps = 5;
       for (let i = 0; i < steps; i++) {
@@ -1574,14 +1563,12 @@
      主角 / 粒子
      ========================================================================== */
   function drawHero() {
-    const step = state.moving ? Math.cos(state.frameTimer * Math.PI * 2) : 0;
-    const wob = 1 + step * 0.06;
-    // 像素影子
-    pixelEllipse(state.heroX, HERO_FEET + 1, Math.round(14 * wob), Math.round(3 * wob), 'rgba(48,30,18,0.26)');
+    // 仅绘制素材自身，不额外叠加阴影或亮度效果。
+    const hx = Math.round(state.heroX);
 
     if (!spriteReady || !sprite) {
-      rect(state.heroX - 12, HERO_FEET - 76, 24, 76, '#3a4a6b');
-      rect(state.heroX - 10, HERO_FEET - 96, 20, 20, '#c9a07a');
+      rect(hx - 12, HERO_FEET - 76, 24, 76, '#3a4a6b');
+      rect(hx - 10, HERO_FEET - 96, 20, 20, '#c9a07a');
       return;
     }
 
@@ -1595,7 +1582,7 @@
     C.drawImage(
       sprite,
       sx, sy, sw, sh,
-      Math.round(state.heroX - HERO_W / 2), Math.round(top),
+      hx - HERO_W / 2, Math.round(top),
       HERO_W, HERO_H
     );
   }
@@ -1657,12 +1644,12 @@
      ========================================================================== */
   function drawCorridorScene(sky) {
     C.save();
-    C.translate(-Math.round(state.camX), 0);
+    C.translate(-state.camPix, 0);
     drawCeiling();
     drawWall(sky);
-    drawCeilingLamps(sky);
+    drawCeilingLamps();
     drawFloor();
-    drawLightShafts(sky);
+    drawLightShafts();
 
     for (const f of features) {
       switch (f.type) {
@@ -1682,19 +1669,18 @@
     drawFloorSign();
     drawSpray();
     drawActionMarker();
-    drawHero();
     drawDust();
     C.restore();
   }
 
   function drawClassroomScene(sky) {
     C.save();
-    C.translate(-Math.round(state.camX), 0);
+    C.translate(-state.camPix, 0);
     drawCeiling();
     drawWall(sky);
-    drawCeilingLamps(sky);
+    drawCeilingLamps();
     drawFloor();
-    drawLightShafts(sky);
+    drawLightShafts();
 
     for (const f of features) {
       switch (f.type) {
@@ -1714,20 +1700,22 @@
     }
     for (const d of backDesks) drawDesk(d, 0);
     drawActionMarker();
-    drawHero();
     drawDust();
     C.restore();
+  }
 
-    // 前景课桌：视差 1.16，画在缓冲最外层（瓦片整体压暗模拟近景阴影）
-    layer(1.16, state.camX, () => {
-      for (const d of foreDesks) drawDesk(d, 0.46);
-    });
+  /** 教室前景课桌：视差 1.16，和主角同一层，保持「课桌挡在主角前面」的遮挡关系 */
+  function drawClassroomFore() {
+    C.save();
+    C.translate(-Math.round(state.camPix * 1.16), 0);
+    for (const d of foreDesks) drawDesk(d, 0.46);
+    C.restore();
   }
 
   function drawPlaygroundScene(sky) {
     drawFullSky(); // 480×160 固定天空图（屏幕空间，1:1，无缩放）
-    layer(0.55, state.camX, () => drawPlaygroundFar());
-    layer(1, state.camX, () => {
+    layer(0.55, state.camPix, () => drawPlaygroundFar());
+    layer(1, state.camPix, () => {
       drawPlaygroundGround(sky);
       for (const f of features) {
         switch (f.type) {
@@ -1740,44 +1728,26 @@
         }
       }
       drawActionMarker();
-      drawHero();
       drawDust();
     });
   }
 
   /* ==========================================================================
-     全局光照：一次量化 multiply tint 作用整幅逻辑画面
+     光照：只剩「玩家自己开关走廊灯」这一层，与时间完全无关
      ========================================================================== */
-  function applyTint(sky) {
-    const t = sky.tint;
-    const dark = state.scene !== 'classroom' && !state.lights[state.floor] ? 0.42 : 0;
-    C.save();
-    C.globalCompositeOperation = 'multiply';
-    C.fillStyle = 'rgb(' + t[0] + ',' + t[1] + ',' + t[2] + ')';
-    C.fillRect(0, 0, LW, LH);
-    if (dark > 0) {
-      C.globalCompositeOperation = 'source-over';
-      C.fillStyle = 'rgba(6,8,16,' + dark + ')';
-      C.fillRect(0, 0, LW, LH);
-    }
-    C.restore();
-    C.globalCompositeOperation = 'source-over';
+
+  /** 走廊落灯时的压暗量（教室、操场和有灯时是 0）；主角层读同一个值 */
+  function lightsDark() {
+    return state.scene !== 'classroom' && !state.lights[state.floor] ? 0.42 : 0;
   }
 
-  /* 夜晚室内：关灯后压暗，开灯保持暖光 */
-  function applyNightInterior(sky) {
-    if (state.scene === 'playground') return;
-    if (sky.lamp > 0.5) {
-      const a = Math.round((sky.lamp - 0.5) * 0.2 * 100) / 100;
-      if (a > 0) {
-        C.save();
-        C.globalCompositeOperation = 'lighter';
-        C.fillStyle = 'rgba(255,226,160,' + a + ')';
-        C.fillRect(0, 0, LW, LH);
-        C.restore();
-        C.globalCompositeOperation = 'source-over';
-      }
-    }
+  function applyTint() {
+    const dark = lightsDark();
+    if (dark <= 0) return;
+    C.save();
+    C.fillStyle = 'rgba(6,8,16,' + dark + ')';
+    C.fillRect(0, 0, LW, LH);
+    C.restore();
   }
 
   function drawFade() {
@@ -1812,9 +1782,30 @@
     ctx.drawImage(buffer, 0, 0, LW, LH, 0, 0, canvas.width, canvas.height);
   }
 
+  /* 主角独立图层：人物始终使用素材原色，不受场景开关灯影响。 */
+  /** 教室的前景课桌在主角之后绘制，保持原有遮挡关系。 */
+  function drawHeroLayer() {
+    HC.setTransform(1, 0, 0, 1, 0, 0);
+    HC.clearRect(0, 0, LW, LH);
+    HC.imageSmoothingEnabled = false;
+
+    const prev = C;
+    C = HC;
+    C.save();
+    C.translate(-state.camPix, 0);
+    drawHero();
+    C.restore();
+    if (state.scene === 'classroom') drawClassroomFore();
+    C = prev;
+
+    C.drawImage(heroBuf, 0, 0);
+  }
+
   function render() {
     const info = timeInfo();
     const sky = skyAt(info.p);
+    // 相机只取整一次，所有视差层都用这个整数，场景与主角走同一像素网格
+    state.camPix = Math.round(state.camX);
     C.setTransform(1, 0, 0, 1, 0, 0);
     C.imageSmoothingEnabled = false;
     C.fillStyle = sky.skyBot;
@@ -1824,8 +1815,8 @@
     else if (state.scene === 'classroom') drawClassroomScene(sky);
     else drawPlaygroundScene(sky);
 
-    applyTint(sky);
-    applyNightInterior(sky);
+    applyTint();
+    drawHeroLayer();
     drawFade();
     drawCaption();
     present();
@@ -2141,12 +2132,7 @@
   function update(dt) {
     state.time += dt;
 
-    // 全局时间：60× 时 1 秒 = 1 游戏分钟；速度来自首页设置
-    const speed = timeSpeed();
-    if (speed > 0) {
-      state.clockMin += dt * (speed / 60);
-      if (state.clockMin >= TIME.CYCLE_SIM) state.clockMin -= TIME.CYCLE_SIM;
-    }
+    // 时间已停用：时钟固定不动，只有 HUD 刷新
     state.hudTimer += dt;
     syncSkyBlend(dt); // 天空图按时段切换（0.4s 交叉淡入）
 
@@ -2211,9 +2197,9 @@
         state.frameTimer = 0;
       }
 
-      const desiredCam = clamp(state.heroX - VIEW_W / 2, 0, maxCam());
-      state.camX += (desiredCam - state.camX) * (1 - Math.pow(0.0022, dt));
-      state.camX = clamp(state.camX, 0, maxCam());
+      // 相机直接跟随人物；两者只在最终绘制时共用一次整数取整。
+      // 不再累加缓动残差：停下后背景不会继续摆动，走动时人物相对背景也不会追赶。
+      state.camX = clamp(state.heroX - VIEW_W / 2, 0, maxCam());
       state.progress = clamp(state.heroX / (WORLD_W - 100), 0, 1);
     } else {
       state.vx = 0;
@@ -2296,7 +2282,7 @@
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (state.locked) return;
     const rect = canvas.getBoundingClientRect();
-    const worldX = ((e.clientX - rect.left) * LW) / Math.max(1, rect.width) + state.camX;
+    const worldX = ((e.clientX - rect.left) * LW) / Math.max(1, rect.width) + state.camPix;
     state.targetX = clamp(worldX, 42, WORLD_W - 42);
     hideHint();
     Sound.ensure();
@@ -2396,10 +2382,6 @@
       interactables = [{ kind: 'exit', x: R(82), radius: R(78) }];
     }
     if (params.has('time')) setClockText(params.get('time'));
-    if (params.has('speed')) {
-      const v = Number(params.get('speed'));
-      if (Number.isFinite(v) && v >= 0) speedOverride = v;
-    }
     if (params.get('walk') === '1') state.keys.right = true;
 
     state.camX = clamp(state.heroX - VIEW_W / 2, 0, maxCam());
@@ -2485,7 +2467,7 @@
     measure.push('display_scale=' + view.scale + ' canvas=' + canvas.width + 'x' + canvas.height);
     measure.push('hero_draw=' + HERO_W + 'x' + HERO_H);
     measure.push('fade_ms=out' + FADE.floor.out + '+in' + FADE.floor.in + '=' + (FADE.floor.out + FADE.floor.in));
-    measure.push('time_default_speed=' + TIME.DEFAULT_SPEED + 'x hud_every=' + TIME.HUD_EVERY + 's');
+    measure.push('time_frozen=1 clock=12:00 hud_every=' + TIME.HUD_EVERY + 's');
     measure.push('day_cycle_sim_min=' + TIME.CYCLE_SIM + ' clock_span=' + TIME.SPAN_CLOCK / 60 + 'h');
     // 图集来源（file:// 验收关键）：inline=页面/注入的 __ATLAS_DATA，fetch=http 兜底，none=都失败
     measure.push('atlas_source=' + atlasState.source + ' fetch_calls=' + atlasState.fetchCalls +
@@ -2497,7 +2479,8 @@
     ok('画布等于缓冲×scale', canvas.width === LW * view.scale && canvas.height === LH * view.scale);
     ok('主角 80×115', HERO_W === 80 && HERO_H === 115 && HERO_H * SPRITE_SCALE === 460);
     ok('淡入淡出 300+300', FADE.floor.out === 300 && FADE.floor.in === 300);
-    ok('默认流速 60×', TIME.DEFAULT_SPEED === 60 && timeSpeed() === 60);
+    ok('时间已停用', TIME.FROZEN_MIN === 120 && state.clockMin === TIME.FROZEN_MIN,
+      'clockMin=' + state.clockMin);
     ok('时钟刷新 0.5s', TIME.HUD_EVERY === 0.5);
     ok('1F 房间 1/2/3', FLOOR_ROOMS[1].join(',') === '1,2,3');
     ok('2F 房间 4/5/6', FLOOR_ROOMS[2].join(',') === '4,5,6');
@@ -2507,12 +2490,13 @@
     rebuildCorridor(1);
     state.floor = 1;
 
-    // 时间推进：60× 时 1 秒 = 1 游戏分钟
-    speedOverride = 60;
-    state.clockMin = 0;
+    // 时间已停用：update 推进 1 秒后，时钟必须一动不动
+    state.clockMin = TIME.FROZEN_MIN;
     update(1);
-    ok('时间 1s=1 分钟', Math.abs(state.clockMin - 1) < 0.05, state.clockMin.toFixed(2));
+    ok('时钟不随时间推进', state.clockMin === TIME.FROZEN_MIN, state.clockMin.toFixed(2));
     const tinfo = timeInfo();
+    ok('固定为 12:00 午后', tinfo.clockText === '12:00' && tinfo.seg.name === '午后',
+      tinfo.clockText + ' ' + tinfo.seg.name);
     ok('时钟文本格式', /^\d\d:\d\d$/.test(tinfo.clockText), tinfo.clockText);
     const tintVals = [];
     for (const p of [0, 0.2, 0.45, 0.6, 0.8, 0.95]) {
@@ -2524,6 +2508,26 @@
     const nightInfo = timeInfo();
     ok('夜晚时段', nightInfo.seg.name === '夜', nightInfo.clockText + ' ' + nightInfo.seg.name);
     setClockText('10:20');
+
+    // 光照与时间解耦：走廊/操场只有「落灯」会压暗，教室永远不压暗
+    state.scene = 'corridor';
+    state.floor = 1;
+    state.lights[1] = true;
+    const litDark = lightsDark();
+    state.lights[1] = false;
+    const unlitDark = lightsDark();
+    state.lights[1] = true;
+    state.scene = 'classroom';
+    const classDark = lightsDark();
+    state.scene = 'corridor';
+    ok('走廊开灯不压暗', litDark === 0, litDark);
+    ok('走廊落灯压暗 0.42', unlitDark === 0.42, unlitDark);
+    ok('教室始终不压暗', classDark === 0, classDark);
+
+    // 相机：camPix 恒为整数，且与 camX 同源
+    state.camX = 123.4;
+    render();
+    ok('相机取整 camPix 为整数', Number.isInteger(state.camPix) && state.camPix === 123, state.camPix);
 
     // 整幅显示画布：每个 s×s 块必须完全同色（= 整数倍最近邻放大，无抗锯齿脏边）
     // file:// 下 <img> 会把 canvas 标记为 tainted，getImageData 会抛 SecurityError；
@@ -2658,8 +2662,7 @@
     // 步态
     ok('走路帧在循环内', state.frame >= 0 && state.frame < FRAME_COLS);
 
-    speedOverride = null;
-    state.clockMin = 0;
+    state.clockMin = TIME.FROZEN_MIN;
 
     const pre = document.createElement('pre');
     pre.id = 'selftest-out';
@@ -2680,10 +2683,11 @@
         floor: state.floor,
         room: state.room,
         heroX: Math.round(state.heroX),
+        camPix: state.camPix,
         worldW: WORLD_W,
         clock: info.clockText,
         segment: info.seg.name,
-        speed: timeSpeed(),
+        speed: 0,
         scale: view.scale,
         canvas: [canvas.width, canvas.height],
         buffer: [LW, LH],

@@ -27,10 +27,7 @@
   const DPR_HIGH = 2.5; // 与 game.js 原来的 devicePixelRatio 上限一致
   const DPR_LOW = 1;
 
-  const DEFAULT_SETTINGS = { v: 1, sound: true, quality: 'high', hint: true, speed: 'normal' };
-
-  /** 时间流速：设置里的档位 → game.js 用的倍率（0 = 暂停） */
-  const SPEED_MULT = { slow: 30, normal: 60, fast: 120, pause: 0 };
+  const DEFAULT_SETTINGS = { v: 1, sound: true, quality: 'high', hint: true };
 
   /* 成就定义：全部对应 game.js 里真实存在的事件
      event 是 game.js 钩子抛出的类型，不一定等于成就 id。 */
@@ -121,10 +118,6 @@
   const qualityButtons = elSetQuality
     ? Array.prototype.slice.call(elSetQuality.querySelectorAll('[data-quality]'))
     : [];
-  const elSetSpeed = byId('set-speed');
-  const speedButtons = elSetSpeed
-    ? Array.prototype.slice.call(elSetSpeed.querySelectorAll('[data-speed]'))
-    : [];
   const elBtnClear = byId('btn-clear');
   const elBtnSettingsBack = byId('btn-settings-back');
   const elBtnAchievementsBack = byId('btn-achievements-back');
@@ -164,7 +157,6 @@
       sound: DEFAULT_SETTINGS.sound,
       quality: DEFAULT_SETTINGS.quality,
       hint: DEFAULT_SETTINGS.hint,
-      speed: DEFAULT_SETTINGS.speed,
     };
   }
 
@@ -175,7 +167,6 @@
     if (typeof raw.sound === 'boolean') settings.sound = raw.sound;
     if (raw.quality === 'low' || raw.quality === 'high') settings.quality = raw.quality;
     if (typeof raw.hint === 'boolean') settings.hint = raw.hint;
-    if (Object.prototype.hasOwnProperty.call(SPEED_MULT, raw.speed)) settings.speed = raw.speed;
     return settings;
   }
 
@@ -233,10 +224,6 @@
       const on = btn.dataset.quality === settings.quality;
       btn.setAttribute('aria-checked', String(on));
     }
-    for (const btn of speedButtons) {
-      const on = btn.dataset.speed === settings.speed;
-      btn.setAttribute('aria-checked', String(on));
-    }
   }
 
   function setSound(value) {
@@ -264,11 +251,6 @@
     }
   }
 
-  function setSpeed(value) {
-    settings.speed = Object.prototype.hasOwnProperty.call(SPEED_MULT, value) ? value : 'normal';
-    saveSettings();
-    renderSettings();
-  }
 
   /* --------------------------------------------------------------- 成就 --- */
   function createAchvState() {
@@ -587,7 +569,6 @@
     if (name === 'settings') {
       return [elSetSound]
         .concat(qualityButtons)
-        .concat(speedButtons)
         .concat([elSetHint, elBtnClear, elBtnSettingsBack])
         .filter(Boolean);
     }
@@ -887,10 +868,6 @@
     for (const btn of qualityButtons) {
       btn.addEventListener('click', () => setQuality(btn.dataset.quality));
     }
-    for (const btn of speedButtons) {
-      btn.addEventListener('click', () => setSpeed(btn.dataset.speed));
-    }
-
     if (elBtnClear) {
       elBtnClear.addEventListener('click', () => {
         if (!clearArmed) {
@@ -1083,12 +1060,6 @@
     isBlocking: isBlocking,
     maxDpr: function () {
       return settings.quality === 'low' ? DPR_LOW : DPR_HIGH;
-    },
-    /** game.js 每帧读取：慢 30× / 标准 60× / 快 120× / 暂停 0 */
-    timeSpeed: function () {
-      return Object.prototype.hasOwnProperty.call(SPEED_MULT, settings.speed)
-        ? SPEED_MULT[settings.speed]
-        : SPEED_MULT.normal;
     },
     onStart: startGame,
     openPause: function () {
