@@ -926,89 +926,135 @@
   }
 
   /* ----------------------------------------------------------- UI 图集 ---
-     把 assets/ui/atlas.png 按 atlas.json 的 rect 裁成小图，注入 CSS 变量：
-       · --slice-<name>：9-slice 小图，供 css/style.css / css/home.css 的
-         border-image-source 使用（border-image 不能直接选 atlas 里的子矩形，
-         所以运行时裁成 data URL；中心区纯色，拉伸不会糊）；
-       · --icon-<name>：固定图标，供 .ui-icon--* 使用。
-     图集缺失 / fetch 失败时静默退回纯 CSS 硬边，不影响任何功能。 */
+     file:// 可用（全程不 fetch 图集、不 getImageData/toDataURL）：
+       1. 数据来源：优先 window.__ATLAS_DATA.ui（js/atlas-data.js，随页面脚本同步
+          加载，file:// 下可用）；不存在才回退 fetch('assets/ui/atlas.json')。
+       2. 图标：整图 sprite —— 注入 `.ui-icon--<name>{background-image;
+          background-position:-x -y;background-size:atlasW atlasH}`，1:1 不裁图。
+       3. 9-slice：tile-art 生成的 `assets/ui/slices/<name>.png` 独立小图，
+          设置 `--slice-<name>: url(...)` 供 border-image（PNG 直接可加载）；
+          探测 panel.png 可加载才启用，否则保留纯 CSS 硬边。
+       4. 图集不可用时：css/style.css 末尾的 data:image/svg+xml 图标兜底。 */
   function installUIKit() {
     const root = document.documentElement;
-    if (!root || typeof fetch !== 'function') return;
+    if (!root) return;
+
+    const uiData = window.__ATLAS_DATA && window.__ATLAS_DATA.ui;
+    const dataPromise =
+      uiData && uiData.tiles && uiData.slices
+        ? Promise.resolve(uiData)
+        : typeof fetch === 'function'
+          ? fetch('assets/ui/atlas.json')
+              .then((res) => (res && res.ok ? res.json() : null))
+              .catch(() => null)
+          : Promise.resolve(null);
+
+    const atlasUrl = new URL('assets/ui/atlas.png', document.baseURI).href;
+    const slicesBase = new URL('assets/ui/slices/', document.baseURI).href;
+    const sliceUrl = (name) => 'url("' + slicesBase + name + '.png")';
 
     const imagePromise = new Promise((resolve) => {
       const img = new Image();
       img.decoding = 'async';
       img.addEventListener('load', () => resolve(img));
       img.addEventListener('error', () => resolve(null));
-      img.src = 'assets/ui/atlas.png';
+      img.src = atlasUrl;
     });
 
-    const jsonPromise = fetch('assets/ui/atlas.json')
-      .then((res) => (res && res.ok ? res.json() : null))
-      .catch(() => null);
-
-    Promise.all([imagePromise, jsonPromise])
-      .then(([img, data]) => {
-        if (!img || !data) return;
-        const canvas = document.createElement('canvas');
-        const c2 = canvas.getContext('2d');
-        if (!c2) return;
-
-        const crop = (rect) => {
-          if (!Array.isArray(rect) || rect.length < 4) return 'none';
-          const w = Number(rect[2]);
-          const h = Number(rect[3]);
-          if (!(w > 0 && h > 0)) return 'none';
-          canvas.width = w;
-          canvas.height = h;
-          c2.imageSmoothingEnabled = false;
-          c2.clearRect(0, 0, w, h);
-          c2.drawImage(img, rect[0], rect[1], w, h, 0, 0, w, h);
-          return 'url("' + canvas.toDataURL('image/png') + '")';
-        };
-
-        const slices = data.slices || {};
-        for (const name of Object.keys(slices)) {
-          const slice = slices[name];
-          if (!slice || !slice.rect) continue;
-          const key = name.replace(/_/g, '-');
-          root.style.setProperty('--slice-' + key, crop(slice.rect));
-          // 9-slice 的中心区单独裁一份：进度条 fill 用它横向拉伸（16px 高的
-          // bar_fill 直接塞进 8px 高会露出上下边框，中心区才是纯色）
-          const b = slice.border;
-          if (Array.isArray(b) && b.length === 4) {
-            const innerW = slice.rect[2] - Number(b[3]) - Number(b[1]);
-            const innerH = slice.rect[3] - Number(b[0]) - Number(b[2]);
-            if (innerW > 0 && innerH > 0) {
-              root.style.setProperty(
-                '--slice-' + key + '-center',
-                crop([slice.rect[0] + Number(b[3]), slice.rect[1] + Number(b[0]), innerW, innerH])
-              );
-            }
-          }
-        }
-
-        const tiles = data.tiles || {};
-        for (const name of Object.keys(tiles)) {
-          // tiles 的键名形如 icon_play / switch_on / logo_mark，
-          // 直接映射成 --icon-play / --switch-on / --logo-mark
-          root.style.setProperty('--' + name.replace(/_/g, '-'), crop(tiles[name]));
-        }
-
-        // 图集就绪：开关/分段控件收起文字改用图标；同时探测 v2 追加资产，
-        // 缺任何一个就不加 ui-atlas-v2，对应元素继续走纯 CSS / SVG 兜底。
-        root.classList.add('ui-atlas-ready');
-        const needTiles = ['icon_install', 'icon_pad_left', 'icon_pad_right', 'icon_action_key', 'icon_pause'];
-        const needSlices = ['scrollbar_track', 'scrollbar_thumb'];
-        const hasV2 =
-          needTiles.every((name) => !!tiles[name]) &&
-          needSlices.every((name) => !!(data.slices && data.slices[name]));
-        if (hasV2) root.classList.add('ui-atlas-v2');
-      })
-      .catch(() => {
-        /* 图集不可用：CSS 的纯硬边占位继续生效 */
+    const probeSlice = (name) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.addEventListener('load', () => resolve(true));
+        img.addEventListener('error', () => resolve(false));
+        img.src = slicesBase + name + '.png';
       });
+
+    (async () => {
+      let data = null;
+      try {
+        data = await dataPromise;
+      } catch (err) {
+        data = null;
+      }
+      if (!data || !data.tiles || !data.slices) return;
+
+      const img = await imagePromise;
+      if (!img) return; // 图集 PNG 加载不了：走 CSS data-URI 图标兜底
+      const meta = window.__ATLAS_DATA && window.__ATLAS_DATA.uiAtlasSize;
+      const atlasW = Array.isArray(meta) && meta[0] ? Number(meta[0]) : img.naturalWidth || 240;
+      const atlasH = Array.isArray(meta) && meta[1] ? Number(meta[1]) : img.naturalHeight || 160;
+
+      const rules = [];
+      const tilePos = (name) => {
+        const rect = data.tiles[name];
+        if (!Array.isArray(rect) || rect.length < 4) return '';
+        return (
+          'background-image:url("' +
+          atlasUrl +
+          '");background-position:-' +
+          Number(rect[0]) +
+          'px -' +
+          Number(rect[1]) +
+          'px;background-size:' +
+          atlasW +
+          'px ' +
+          atlasH +
+          'px;'
+        );
+      };
+
+      for (const name of Object.keys(data.tiles)) {
+        const base = tilePos(name);
+        if (!base) continue;
+        // icon_play → .ui-icon--play / --icon-play；logo_mark → .ui-icon--logo
+        const bare = name.indexOf('icon_') === 0 ? name.slice(5) : name === 'logo_mark' ? 'logo' : name;
+        const key = bare.replace(/_/g, '-');
+        rules.push('.ui-icon--' + key + '{' + base + '}');
+        // 顺带把 --icon-* 指向整图，方便排查/复用
+        root.style.setProperty('--icon-' + key, 'url("' + atlasUrl + '")');
+      }
+
+      // 开关/分段的图标在伪元素上，1:1 定位（16×16）
+      if (data.tiles.switch_off && data.tiles.switch_on) {
+        rules.push('.pixel-switch::after{' + tilePos('switch_off') + '}');
+        rules.push('.pixel-switch[aria-checked="true"]::after{' + tilePos('switch_on') + '}');
+        root.classList.add('ui-switch-ready');
+      }
+      if (data.tiles.seg_off && data.tiles.seg_on) {
+        rules.push('.pixel-seg__btn::before{' + tilePos('seg_off') + '}');
+        rules.push('.pixel-seg__btn[aria-checked="true"]::before{' + tilePos('seg_on') + '}');
+        root.classList.add('ui-seg-ready');
+      }
+      // PWA 安装 / 互动 E 键帽
+      if (data.tiles.icon_install) {
+        rules.push('.ui-btn.corner.pwa-install::after{' + tilePos('icon_install') + '}');
+      }
+      if (data.tiles.icon_action_key) {
+        rules.push('.action__key{' + tilePos('icon_action_key') + '}');
+      }
+
+      const style = document.createElement('style');
+      style.id = 'kt10-atlas-style';
+      style.textContent = rules.join('\n');
+      document.head.appendChild(style);
+      root.classList.add('ui-icons-ready');
+
+      // v2 新图标（安装/摇杆/互动键/暂停）齐全才启用对应增强
+      const needTiles = ['icon_install', 'icon_pad_left', 'icon_pad_right', 'icon_action_key', 'icon_pause'];
+      if (needTiles.every((name) => !!data.tiles[name])) root.classList.add('ui-atlas-v2');
+
+      // 9-slice：独立小图（file:// 可直接加载），探测首片可用再启用全部
+      const sliceNames = Object.keys(data.slices);
+      if (sliceNames.length && (await probeSlice('panel'))) {
+        for (const name of sliceNames) {
+          if (!data.slices[name] || !data.slices[name].rect) continue;
+          root.style.setProperty('--slice-' + name.replace(/_/g, '-'), sliceUrl(name));
+        }
+        root.classList.add('ui-slices-ready');
+      }
+    })().catch(() => {
+      /* 任何环节失败都保留 CSS / SVG 兜底，不影响功能 */
+    });
   }
 
   /* --------------------------------------------------------------- 启动 --- */

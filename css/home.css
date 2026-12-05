@@ -337,17 +337,13 @@
 }
 
 .pixel-switch {
+  position: relative;
   flex: none;
   min-width: 72px;
   height: 40px;
   padding: 0 8px;
   border: 4px solid var(--ui-ink);
   background-color: #e9e5d8;
-  /* switch_on/off 16×16 图，2× 显示；图未就绪时退回「开 / 关」文字 */
-  background-image: var(--switch-off, none);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 32px 32px;
   color: var(--ui-ink);
   box-shadow: 4px 4px 0 var(--pixel-shadow);
   font-family: var(--font-pixel);
@@ -357,17 +353,28 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+}
+
+/* switch_on/off 16×16 由 installUIKit() 注入 ::after 的整图 sprite 定位；
+   图集未就绪时伪元素不显示，按钮继续显示「开 / 关」文字。 */
+.pixel-switch::after {
+  content: "";
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 16px;
+  height: 16px;
+  background-repeat: no-repeat;
   image-rendering: pixelated;
 }
 
-.pixel-switch[aria-checked="true"] {
-  background-image: var(--switch-on, none);
-  background-color: #e9e5d8;
-  color: var(--ui-ink);
+html.ui-switch-ready .pixel-switch::after {
+  display: block;
 }
 
-/* 图集就绪：图标代替文字；未就绪则上面的文字仍可见（纯 CSS 兜底） */
-html.ui-atlas-ready .pixel-switch {
+html.ui-switch-ready .pixel-switch {
   color: transparent;
 }
 
@@ -415,26 +422,19 @@ html.ui-atlas-ready .pixel-switch {
   touch-action: manipulation;
 }
 
-/* seg_on/off 16×16 作为每档的状态方块；图集未就绪时不占位 */
+/* seg_on/off 16×16 状态方块；位置/图由 installUIKit() 注入，图集未就绪不占位 */
 .pixel-seg__btn::before {
   content: "";
   display: none;
   flex: none;
   width: 16px;
   height: 16px;
-  background-image: var(--seg-off, none);
   background-repeat: no-repeat;
-  background-position: center;
-  background-size: 16px 16px;
   image-rendering: pixelated;
 }
 
-html.ui-atlas-ready .pixel-seg__btn::before {
+html.ui-seg-ready .pixel-seg__btn::before {
   display: inline-block;
-}
-
-.pixel-seg__btn[aria-checked="true"]::before {
-  background-image: var(--seg-on, none);
 }
 
 .pixel-seg__btn:last-child {

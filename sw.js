@@ -12,7 +12,7 @@
    版本号变更会清掉旧缓存（见 activate）。
    ========================================================================== */
 
-const VERSION = 'v10';
+const VERSION = 'v11';
 const SHELL_CACHE = `corridor-shell-${VERSION}`;
 const ASSET_CACHE = `corridor-assets-${VERSION}`;
 
@@ -24,11 +24,29 @@ const SHELL_FILES = [
   './css/home.css',
   './js/game.js',
   './js/home.js',
+  // 内联图集数据（file:// 下 fetch 被拦时的唯一来源；由 tools/gen_atlas_data.js 生成）
+  './js/atlas-data.js',
   './manifest.webmanifest',
   // 像素 UI 资产：内置 Unifont 子集 + 9-slice/图标图集（otf 后备 5.3MB 不预缓存）
   './assets/fonts/unifont-subset.woff2',
   './assets/ui/atlas.png',
   './assets/ui/atlas.json',
+  // 每片独立 slice PNG（9-slice border-image 用；file:// 直接可加载，无需裁图）
+  './assets/ui/slices/panel.png',
+  './assets/ui/slices/panel_dark.png',
+  './assets/ui/slices/panel_inset.png',
+  './assets/ui/slices/button.png',
+  './assets/ui/slices/button_hover.png',
+  './assets/ui/slices/button_active.png',
+  './assets/ui/slices/button_primary.png',
+  './assets/ui/slices/button_primary_active.png',
+  './assets/ui/slices/button_danger.png',
+  './assets/ui/slices/keycap.png',
+  './assets/ui/slices/toast.png',
+  './assets/ui/slices/bar_track.png',
+  './assets/ui/slices/bar_fill.png',
+  './assets/ui/slices/scrollbar_track.png',
+  './assets/ui/slices/scrollbar_thumb.png',
   './icons/favicon-32.png',
   './icons/icon-192.png',
   './icons/icon-512.png',

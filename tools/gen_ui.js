@@ -26,6 +26,7 @@ const { writeImage } = require('./lib/io');
 const { ROOT } = require('./lib/paths');
 
 const OUT_DIR = path.join(ROOT, 'assets', 'ui');
+const SLICE_DIR = path.join(OUT_DIR, 'slices');
 const MAX_ATLAS_W = 240;
 
 /* --------------------------------------------------------------- 调色板 --- */
@@ -863,11 +864,33 @@ function main() {
 
   const png = fs.readFileSync(pngPath);
   const jsonBuf = fs.readFileSync(jsonPath);
+
+  // 逐 slice 导出独立 PNG（1:1 裁切、无 padding、硬 alpha），供 file 协议下 CSS border-image 使用
+  fs.mkdirSync(SLICE_DIR, { recursive: true });
+  const sliceFiles = [];
+  for (const [name, o] of Object.entries(slicesJson)) {
+    const [x, y, w, h] = o.rect;
+    const img = atlas.crop(x, y, w, h);
+    const file = path.join(SLICE_DIR, `${name}.png`);
+    writeImage(file, img, { level: 6 });
+    sliceFiles.push({ name, w, h, bytes: fs.statSync(file).size });
+  }
+  // 清掉已经不在 slices 里的旧 PNG，保证目录内容与 atlas.json 一致
+  const keep = new Set(sliceFiles.map((f) => `${f.name}.png`));
+  for (const entry of fs.readdirSync(SLICE_DIR)) {
+    if (entry.endsWith('.png') && !keep.has(entry)) fs.rmSync(path.join(SLICE_DIR, entry));
+  }
+  const sliceBytes = sliceFiles.reduce((sum, f) => sum + f.bytes, 0);
+
   console.log(`ui -> ${path.relative(ROOT, pngPath)}`);
   console.log(`  atlas    ${width}x${height}px  slices=${REQUIRED_SLICES.length} tiles=${REQUIRED_TILES.length}`);
   console.log(`  png      ${png.length} bytes  sha256=${crypto.createHash('sha256').update(png).digest('hex')}`);
   console.log(`  json     ${jsonBuf.length} bytes  sha256=${crypto.createHash('sha256').update(jsonBuf).digest('hex')}`);
   console.log(`  palette  ${usedColors.length}/${PALETTE.length} 色（上限 48，硬 alpha）`);
+  console.log(`  slices   ${sliceFiles.length} 张独立 PNG -> ${path.relative(ROOT, SLICE_DIR)}/  共 ${sliceBytes} bytes`);
+  for (const f of sliceFiles) {
+    console.log(`  slice    ${f.name.padEnd(22)} ${f.w}x${f.h}  ${f.bytes} bytes`);
+  }
 }
 
 if (require.main === module) main();
@@ -881,4 +904,5 @@ module.exports = {
   REQUIRED_TILES,
   SLICE_DEFS,
   TILE_DEFS,
+  SLICE_DIR,
 };

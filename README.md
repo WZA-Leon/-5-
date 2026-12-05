@@ -48,7 +48,10 @@ node tools/serve.js
   代码里不再有门/窗/楼梯/篮球架/单杠/器材室/盆栽/柜/钟/开关/消防栓/黑板框/楼层牌底板/吊灯/跑道白线/天空色带的 canvas 图元绘制，
   只有定位、整数倍 blit、动效（开合/开关灯/粒子的 rect）、文字与 tint 光照。
 - 三层视差：远景（操场围栏 0.55×）→ 主体 1× → 前景（教室课桌 1.16×）。
-- 资产缺失时（例如 `file://` 直开导致 `fetch` 被拦、或新资产还没生成）自动降级为占位色块 + 时间色天空，并 `console.warn`，不会白屏。
+- **图集数据来源**：瓦片 / 道具的 rect 数据优先取 `window.__ATLAS_DATA`（`js/atlas-data.js`，随页面脚本同步注入，**file:// 双击打开也能用**）；
+  只有它不存在时才 `fetch('assets/tiles|props/atlas.json')` 兜底（http / 开发期）。图集 PNG 一律 `<img>` 加载 + `drawImage` 裁切，
+  **不做 `getImageData` / `toDataURL`**（file:// 下会因 canvas taint 抛 SecurityError）。
+- 数据与图片都缺失时（例如新资产还没生成）自动降级为占位色块 + 时间色天空，并 `console.warn`，不会白屏。
 
 ## 场景资产（固定像素素材）
 
@@ -62,6 +65,8 @@ node tools/serve.js
   0F 整幅 1:1 blit；1F/2F 的窗洞从同一张图裁一块按整数倍放大。切换时段时 **0.4s 双图交叉淡入**（`SKY_BLEND_SEC`）；
   `sky_0` 与 `sky_4` 是完整白天/夜晚画面，tint 仍会整体作用一次（夜晚更沉、黄昏偏暖）。
 - 器材室 / 0F 回楼门厅 = 墙砖瓦片拼出的小屋体块 + 精灵门/楼梯 + `sign_board` 挂牌，不再画砖墙/屋檐图元。
+- 排查辅助：`window.GameDebug.snapshot()` 里的 `atlasSource`（`inline` / `fetch` / `none`）、`atlasFetchCalls`、`atlasInline`
+  与各 `*Ready` 标志可用来确认 file:// 下是否走的是内联数据（内联命中时 fetch 调用数应为 0）。
 
 
 ## 全局时间与光照
@@ -79,13 +84,15 @@ node tools/serve.js
 - 全站文字使用仓库内置 **Unifont**：`assets/fonts/unifont-subset.woff2`（845 字符 / 724 汉字，24KB 子集）+ `assets/fonts/unifont-18.0.01.otf`（5.3MB 完整后备，不预缓存）。
   `@font-face` 与 `--font-pixel` 在 `css/style.css`；字号只允许 **16px / 32px**，`line-height` 16px / 32px，`letter-spacing: 0`，不使用 `font-weight`（避免合成粗体发糊）。
 - 游戏内 UI（HUD / 楼层地图 / 操作提示 / 互动按钮 / 摇杆 / toast / 加载层 / 右上角按钮）与主页、设置、成就、暂停全部改为硬边像素风：零圆角、2~8px 硬边框、4~8px 偏移投影（无 blur）、无 backdrop-filter。
-- `assets/ui/atlas.png` + `atlas.json` 是 9-slice / 图标图集：`js/home.js` 运行时按 `slices` 的 rect 裁成小图注入 `--slice-*`，用 `border-image` 拉伸面板与按钮；`tiles` 裁成 `--icon-*` 供 `.ui-icon--*`（`image-rendering: pixelated`）。图集缺失时自动退回纯 CSS 硬边。
+- `assets/ui/atlas.png` + `atlas.json` 是图标 / 9-slice 图集。图标用**整图 CSS sprite**：`js/home.js` 从 `window.__ATLAS_DATA.ui.tiles` 取 rect，注入 `.ui-icon--<name>` 的 `background-position` 与 `background-size`（1:1，不裁图、不 canvas 读回，file:// 可用）。
+  9-slice 使用 `assets/ui/slices/<name>.png` 独立小图 + `border-image`（尺寸/ border 与 atlas.json 的 `slices` 一致）。
+  数据优先 `js/atlas-data.js`（`window.__ATLAS_DATA`，随页面脚本同步加载，file:// 下 fetch 被拦也能用），不存在才回退 `fetch('assets/ui/atlas.json')`；两者都失败时图标退回 `css/style.css` 里的 `data:image/svg+xml` 兜底，保证按钮不空白。
 - atlas v2 追加：`icon_install` / `icon_pad_left|right` / `icon_action_key` / `icon_pause` /
   `scrollbar_track|thumb` / `switch_on|off` / `seg_on|off`。界面已无内联 SVG：右上角、摇杆、互动 E 键帽、PWA 安装、开关、分段、kbd 键帽（keycap 9-slice）、滚动条、成就徽章/锁全部走图集；
-  图集未落盘时 PWA 安装保留 SVG、开关保留「开/关」文字、kbd 退回纯 CSS 四边框（双击兜底）。
+  图集/切片缺失时 PWA 安装保留 SVG、开关保留「开/关」文字、kbd 退回纯 CSS 四边框。
 - canvas 内文字（楼层字幕、门牌、指示牌）在 `document.fonts` 就绪后统一用 `ctx.font = '16px Unifont'` 绘制，整数坐标，放大时保持像素硬边。
-- Service Worker 缓存版本 **v10**，预缓存字体子集、UI 图集（`assets/ui/atlas.png|json`）、
-  地图瓦片（`assets/tiles/*`）、场景道具（`assets/props/*`）与 5 段天空图（`assets/sky/sky_0..4.png`）；5.3MB 的 otf 后备不预缓存。
+- Service Worker 缓存版本 **v11**，预缓存字体子集、UI 图集（`assets/ui/atlas.png|json`）、
+  `assets/ui/slices/*.png`、`js/atlas-data.js`、地图瓦片（`assets/tiles/*`）、场景道具（`assets/props/*`）与 5 段天空图（`assets/sky/sky_0..4.png`）；5.3MB 的 otf 后备不预缓存。
 
 ## 调试参数（仅用于截图 / 验证，不影响正常游玩）
 
@@ -137,9 +144,10 @@ css/style.css       页面与响应式 UI
 css/home.css        8-bit 主页 / 暂停 / 设置 / 成就皮肤
 js/game.js          游戏运行时（逻辑帧缓冲、瓦片地图、0F、时间与光照）
 js/home.js          主页生命周期、设置、成就与暂停菜单
+js/atlas-data.js    fetch-free 图集 rect 数据（ui/props/tiles/sky，file:// 可用）
 assets/             生产精灵表
 assets/fonts/       内置 Unifont 像素字体（woff2 子集 + otf 后备）
-assets/ui/          像素 UI 图集（9-slice 面板/按钮 + icon_*）
+assets/ui/          像素 UI 图集（atlas.png/json + slices/*.png 9-slice 小图）
 assets/tiles/       16px 地图像素瓦片图集（atlas.png + atlas.json）
 assets/props/       场景道具精灵图集（atlas.png + atlas.json，固定尺寸、整数倍 blit）
 assets/sky/         5 段固定像素天空（sky_0..4.png，480×160）

@@ -365,15 +365,15 @@ body {
   color: var(--ui-ink);
   font-size: 16px;
   line-height: 16px;
-  /* v2：E 键帽图覆盖在 24×24 键帽上；图未就绪时继续显示文字 E */
-  background-image: var(--icon-action-key, none);
   background-repeat: no-repeat;
-  background-position: center;
-  background-size: 16px 16px;
+  /* 图集可用时 installUIKit() 注入 background-image/position/size；
+     origin/clip 取 content-box，24px 键帽内容区正好 16×16 = 1:1 切片。 */
+  background-origin: content-box;
+  background-clip: content-box;
   image-rendering: pixelated;
 }
 
-html.ui-atlas-v2 .action__key {
+html.ui-icons-ready.ui-atlas-v2 .action__key {
   color: transparent;
 }
 
@@ -524,16 +524,16 @@ html.ui-atlas-v2 .action__key {
 }
 
 /* v2 atlas 有 icon_install：隐藏 pwa.js 注入的内联 SVG，换像素图标；
-   图集未落盘时上面的 SVG 继续兜底。 */
-html.ui-atlas-v2 .ui-btn.corner.pwa-install svg {
+   图标用伪元素 1:1 定位（整图 sprite，不裁图）；图集未就绪时 SVG 兜底。 */
+html.ui-icons-ready.ui-atlas-v2 .ui-btn.corner.pwa-install svg {
   display: none;
 }
 
-html.ui-atlas-v2 .ui-btn.corner.pwa-install {
-  background-image: var(--icon-install, none);
+html.ui-icons-ready.ui-atlas-v2 .ui-btn.corner.pwa-install::after {
+  content: "";
+  width: 16px;
+  height: 16px;
   background-repeat: no-repeat;
-  background-position: center;
-  background-size: 32px 32px;
   image-rendering: pixelated;
 }
 
@@ -577,8 +577,8 @@ html.ui-atlas-v2 .ui-btn.corner.pwa-install {
 }
 
 .menu .ui-icon {
-  width: 32px;
-  height: 32px;
+  width: 16px;
+  height: 16px;
 }
 
 .menu:hover {
@@ -626,7 +626,6 @@ html.ui-atlas-v2 .ui-btn.corner.pwa-install {
   border: 0;
   border-radius: 0;
   background-color: #2a2d40;
-  background-image: var(--logo-mark, none);
   background-repeat: no-repeat;
   background-position: center;
   background-size: 32px 32px;
@@ -810,3 +809,31 @@ html.ui-atlas-v2 .ui-btn.corner.pwa-install {
   outline: 4px solid var(--ui-ring);
   outline-offset: 2px;
 }
+/* ---------------------------------------------------------------------------
+   图标可见兜底（file:// 或图集缺失时用）：每个 .ui-icon--* 都内联一个
+   data:image/svg+xml（shape-rendering=crispEdges）像素形状，保证按钮不空白。
+   图集可用时 installUIKit() 会注入后置规则覆盖 background-image/position。
+   --------------------------------------------------------------------------- */
+/* fallback block */
+.ui-icon--play { background-image: var(--icon-play, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwb2x5Z29uIGZpbGw9JyNlODQ3NGEnIHBvaW50cz0nNCwyIDE0LDggNCwxNCcvPjwvc3ZnPg==")); }
+.ui-icon--sound-on { background-image: var(--icon-sound-on, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwb2x5Z29uIGZpbGw9JyNlODQ3NGEnIHBvaW50cz0nMiw2IDUsNiA5LDIgOSwxNCA1LDEwIDIsMTAnLz48cmVjdCBmaWxsPScjZTg0NzRhJyB4PScxMScgeT0nNScgd2lkdGg9JzInIGhlaWdodD0nNicvPjxyZWN0IGZpbGw9JyNlODQ3NGEnIHg9JzE0JyB5PSczJyB3aWR0aD0nMicgaGVpZ2h0PScxMCcvPjwvc3ZnPg==")); }
+.ui-icon--sound-off { background-image: var(--icon-sound-off, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwb2x5Z29uIGZpbGw9JyNlODQ3NGEnIHBvaW50cz0nMiw2IDUsNiA5LDIgOSwxNCA1LDEwIDIsMTAnLz48cGF0aCBzdHJva2U9JyNlODQ3NGEnIHN0cm9rZS13aWR0aD0nMicgZmlsbD0nbm9uZScgZD0nTTExIDVsNCA2TTE1IDVsLTQgNicvPjwvc3ZnPg==")); }
+.ui-icon--fullscreen { background-image: var(--icon-fullscreen, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwYXRoIHN0cm9rZT0nI2U4NDc0YScgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBkPSdNMiA2VjJoNE0xNCA2VjJoLTRNMiAxMHY0aDRNMTQgMTB2NGgtNCcvPjwvc3ZnPg==")); }
+.ui-icon--menu { background-image: var(--icon-menu, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxyZWN0IGZpbGw9JyNlODQ3NGEnIHg9JzInIHk9JzMnIHdpZHRoPScxMicgaGVpZ2h0PScyJy8+PHJlY3QgZmlsbD0nI2U4NDc0YScgeD0nMicgeT0nNycgd2lkdGg9JzEyJyBoZWlnaHQ9JzInLz48cmVjdCBmaWxsPScjZTg0NzRhJyB4PScyJyB5PScxMScgd2lkdGg9JzEyJyBoZWlnaHQ9JzInLz48L3N2Zz4=")); }
+.ui-icon--star-on { background-image: var(--icon-star-on, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwb2x5Z29uIGZpbGw9JyNmZmNmNGQnIHN0cm9rZT0nIzIyMjQzYScgc3Ryb2tlLXdpZHRoPScxJyBwb2ludHM9JzgsMSAxMCw2IDE1LDYgMTEsOSAxMywxNCA4LDExIDMsMTQgNSw5IDEsNiA2LDYnLz48L3N2Zz4=")); }
+.ui-icon--star-off { background-image: var(--icon-star-off, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwb2x5Z29uIGZpbGw9JyM4YjhkYTMnIHN0cm9rZT0nIzIyMjQzYScgc3Ryb2tlLXdpZHRoPScxJyBwb2ludHM9JzgsMSAxMCw2IDE1LDYgMTEsOSAxMywxNCA4LDExIDMsMTQgNSw5IDEsNiA2LDYnLz48L3N2Zz4=")); }
+.ui-icon--lock { background-image: var(--icon-lock, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxyZWN0IGZpbGw9JyNlODQ3NGEnIHg9JzMnIHk9JzcnIHdpZHRoPScxMCcgaGVpZ2h0PSc3Jy8+PHBhdGggc3Ryb2tlPScjZTg0NzRhJyBzdHJva2Utd2lkdGg9JzInIGZpbGw9J25vbmUnIGQ9J001IDdWNGEzIDMgMCAwIDEgNiAwdjMnLz48cmVjdCBmaWxsPScjZjRmMGU0JyB4PSc3JyB5PSc5JyB3aWR0aD0nMicgaGVpZ2h0PSczJy8+PC9zdmc+")); }
+.ui-icon--arrow-left { background-image: var(--icon-arrow-left, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwb2x5Z29uIGZpbGw9JyNlODQ3NGEnIHBvaW50cz0nMiw4IDgsMiA4LDYgMTQsNiAxNCwxMCA4LDEwIDgsMTQnLz48L3N2Zz4=")); }
+.ui-icon--arrow-right { background-image: var(--icon-arrow-right, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwb2x5Z29uIGZpbGw9JyNlODQ3NGEnIHBvaW50cz0nMTQsOCA4LDIgOCw2IDIsNiAyLDEwIDgsMTAgOCwxNCcvPjwvc3ZnPg==")); }
+.ui-icon--arrow-up { background-image: var(--icon-arrow-up, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwb2x5Z29uIGZpbGw9JyNlODQ3NGEnIHBvaW50cz0nOCwyIDE0LDggMTAsOCAxMCwxNCA2LDE0IDYsOCAyLDgnLz48L3N2Zz4=")); }
+.ui-icon--arrow-down { background-image: var(--icon-arrow-down, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwb2x5Z29uIGZpbGw9JyNlODQ3NGEnIHBvaW50cz0nOCwxNCAxNCw4IDEwLDggMTAsMiA2LDIgNiw4IDIsOCcvPjwvc3ZnPg==")); }
+.ui-icon--pad-left { background-image: var(--icon-pad-left, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwb2x5Z29uIGZpbGw9JyNlODQ3NGEnIHBvaW50cz0nMiw4IDgsMiA4LDYgMTQsNiAxNCwxMCA4LDEwIDgsMTQnLz48L3N2Zz4=")); }
+.ui-icon--pad-right { background-image: var(--icon-pad-right, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwb2x5Z29uIGZpbGw9JyNlODQ3NGEnIHBvaW50cz0nMTQsOCA4LDIgOCw2IDIsNiAyLDEwIDgsMTAgOCwxNCcvPjwvc3ZnPg==")); }
+.ui-icon--pause { background-image: var(--icon-pause, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxyZWN0IGZpbGw9JyNlODQ3NGEnIHg9JzQnIHk9JzInIHdpZHRoPSczJyBoZWlnaHQ9JzEyJy8+PHJlY3QgZmlsbD0nI2U4NDc0YScgeD0nOScgeT0nMicgd2lkdGg9JzMnIGhlaWdodD0nMTInLz48L3N2Zz4=")); }
+.ui-icon--install { background-image: var(--icon-install, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwYXRoIHN0cm9rZT0nI2U4NDc0YScgc3Ryb2tlLXdpZHRoPScyJyBmaWxsPSdub25lJyBkPSdNOCAydjhtMCAwbC00LTRtNCA0bDQtNE0zIDE0aDEwJy8+PC9zdmc+")); }
+.ui-icon--action-key { background-image: var(--icon-action-key, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxyZWN0IGZpbGw9J25vbmUnIHN0cm9rZT0nI2U4NDc0YScgc3Ryb2tlLXdpZHRoPScyJyB4PScxJyB5PScxJyB3aWR0aD0nMTQnIGhlaWdodD0nMTQnLz48cGF0aCBzdHJva2U9JyNlODQ3NGEnIHN0cm9rZS13aWR0aD0nMicgZmlsbD0nbm9uZScgZD0nTTUgNHY4TTUgNGg1TTUgOGg0TTUgMTJoNScvPjwvc3ZnPg==")); }
+.ui-icon--logo { background-image: var(--icon-logo, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxyZWN0IGZpbGw9JyNlODQ3NGEnIHg9JzQnIHk9JzQnIHdpZHRoPSc4JyBoZWlnaHQ9JzgnLz48cmVjdCBmaWxsPScjMjIyNDNhJyB4PSc2JyB5PSc2JyB3aWR0aD0nNCcgaGVpZ2h0PSc0Jy8+PC9zdmc+")); }
+.ui-icon--check { background-image: var(--icon-check, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwYXRoIHN0cm9rZT0nIzRjYWY1MCcgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBkPSdNMyA4bDQgNCA3LTgnLz48L3N2Zz4=")); }
+.ui-icon--close { background-image: var(--icon-close, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxwYXRoIHN0cm9rZT0nI2U4NDc0YScgc3Ryb2tlLXdpZHRoPSczJyBmaWxsPSdub25lJyBkPSdNMyAzbDEwIDEwTTEzIDNMMyAxMycvPjwvc3ZnPg==")); }
+.ui-icon--clock { background-image: var(--icon-clock, url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNicgaGVpZ2h0PScxNicgdmlld0JveD0nMCAwIDE2IDE2JyBzaGFwZS1yZW5kZXJpbmc9J2NyaXNwRWRnZXMnPjxjaXJjbGUgZmlsbD0nbm9uZScgc3Ryb2tlPScjZTg0NzRhJyBzdHJva2Utd2lkdGg9JzInIGN4PSc4JyBjeT0nOCcgcj0nNicvPjxwYXRoIHN0cm9rZT0nI2U4NDc0YScgc3Ryb2tlLXdpZHRoPScyJyBkPSdNOCA0djRsMyAyJy8+PC9zdmc+")); }
+

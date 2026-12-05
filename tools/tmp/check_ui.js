@@ -19,7 +19,7 @@ const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
 const { ROOT, readImage, writeImage, Image } = require('../lib');
-const { PALETTE_HEX } = require('../gen_ui');
+const { PALETTE_HEX, SLICE_DIR } = require('../gen_ui');
 
 const ATLAS = path.join(ROOT, 'assets', 'ui', 'atlas.png');
 const META = path.join(ROOT, 'assets', 'ui', 'atlas.json');
@@ -81,20 +81,38 @@ function sha(buf) {
 }
 
 /* -------------------------------------------------- 1) 确定性 --- */
+function readSlices() {
+  const out = {};
+  if (!fs.existsSync(SLICE_DIR)) return out;
+  for (const entry of fs.readdirSync(SLICE_DIR).sort()) {
+    if (!entry.endsWith('.png')) continue;
+    out[entry.slice(0, -4)] = fs.readFileSync(path.join(SLICE_DIR, entry));
+  }
+  return out;
+}
 function runGen() {
   const r = spawnSync(process.execPath, [GEN], { cwd: ROOT, encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`gen_ui.js exit ${r.status}\n${r.stderr || r.stdout}`);
-  return { png: fs.readFileSync(ATLAS), json: fs.readFileSync(META) };
+  return { png: fs.readFileSync(ATLAS), json: fs.readFileSync(META), slices: readSlices() };
 }
 const run1 = runGen();
 const run2 = runGen();
 const shaPng = sha(run2.png);
 const shaJson = sha(run2.json);
+const sliceKeys1 = Object.keys(run1.slices);
+const sliceKeys2 = Object.keys(run2.slices);
+const sameSliceSet = sliceKeys1.length === sliceKeys2.length && sliceKeys1.every((k, i) => k === sliceKeys2[i]);
+const sameSliceBytes = sameSliceSet && sliceKeys2.every((k) => run1.slices[k].equals(run2.slices[k]));
 const deterministic =
-  sha(run1.png) === sha(run2.png) && sha(run1.json) === sha(run2.json) && run1.png.equals(run2.png);
-if (!deterministic) fail('生成器不确定（两次 sha 不同）');
+  sha(run1.png) === sha(run2.png) &&
+  sha(run1.json) === sha(run2.json) &&
+  run1.png.equals(run2.png) &&
+  sameSliceBytes;
+if (!deterministic) fail('生成器不确定（atlas 或 slices PNG 两次 sha 不同）');
 console.log(`determinism png ${shaPng}`);
-console.log(`            json ${shaJson}  两次一致=${deterministic}`);
+console.log(`            json ${shaJson}`);
+console.log(`            slices ${sliceKeys2.length} 张 文件集合一致=${sameSliceSet} 字节一致=${sameSliceBytes}`);
+console.log(`            两次一致=${deterministic}`);
 
 /* -------------------------------------------------- 2) json 结构 --- */
 let meta;
@@ -113,6 +131,55 @@ const atlas = readImage(ATLAS);
 const W = atlas.width;
 const H = atlas.height;
 console.log(`atlas ${W}x${H}px`);
+
+/* ------------------------------- 2b) 独立 slice PNG（file 协议用） --- */
+const sliceFiles = run2.slices;
+const sliceNames = Object.keys(meta.slices).sort();
+const fileNames = Object.keys(sliceFiles).sort();
+if (sliceNames.length !== fileNames.length) {
+  fail(`slices 目录 PNG 数量 ${fileNames.length} != atlas.json slices ${sliceNames.length}`);
+}
+let sliceTotalBytes = 0;
+for (const name of sliceNames) {
+  const o = meta.slices[name];
+  const buf = sliceFiles[name];
+  if (!buf) {
+    fail(`缺少独立 slice PNG：assets/ui/slices/${name}.png`);
+    continue;
+  }
+  sliceTotalBytes += buf.length;
+  let img;
+  try {
+    img = Image.fromPNG(buf);
+  } catch (err) {
+    fail(`slice PNG 无法解码 ${name}.png：${err.message}`);
+    continue;
+  }
+  const [x, y, w, h] = o.rect;
+  if (img.width !== w || img.height !== h) {
+    fail(`${name}.png 尺寸 ${img.width}x${img.height}，rect 是 ${w}x${h}`);
+  }
+  const crop = atlas.crop(x, y, w, h);
+  let diff = 0;
+  let semi = 0;
+  for (let i = 0; i < img.data.length; i += 4) {
+    if (img.data[i + 3] !== 0 && img.data[i + 3] !== 255) semi++;
+    if (
+      img.data[i] !== crop.data[i] ||
+      img.data[i + 1] !== crop.data[i + 1] ||
+      img.data[i + 2] !== crop.data[i + 2] ||
+      img.data[i + 3] !== crop.data[i + 3]
+    ) {
+      diff++;
+    }
+  }
+  if (semi) fail(`${name}.png 有 ${semi} 个半透明像素`);
+  if (diff) fail(`${name}.png 与 atlas 对应 rect 不一致（${diff} px 不同）`);
+}
+for (const name of fileNames) {
+  if (!meta.slices[name]) fail(`slices 目录存在多余 PNG：${name}.png（atlas.json 里没有该 slice）`);
+}
+console.log(`slices 独立 PNG ${fileNames.length} 张，共 ${sliceTotalBytes} bytes（与 atlas rect 逐像素一致）`);
 
 /* -------------------------------------------------- 3) 键/矩形 --- */
 for (const name of REQUIRED_SLICES) if (!meta.slices[name]) fail(`缺少 slice：${name}`);

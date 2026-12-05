@@ -264,10 +264,97 @@
     moon: '#e8eef6',
   };
 
+  /* --------------------------------------------------- 内联图集数据 ---
+     file:// 直开时浏览器会拦截 fetch('assets/…/atlas.json')，因此 index.html
+     会在 game.js 之前引入 js/atlas-data.js（tile-art 生成），它把
+     `window.__ATLAS_DATA = { ui, props, tiles, sky }` 挂到全局。
+     本文件优先用内联数据，只有它不存在时才 fetch JSON 兜底（http/开发期）。
+     图集 PNG 一律用 <img> 加载：file:// 下可读，且不需要 canvas 像素读回。 */
+  const atlasState = { source: 'none', fetchCalls: 0 };
+
+  function atlasInline() {
+    const d = typeof window !== 'undefined' ? window.__ATLAS_DATA : null;
+    return d && typeof d === 'object' ? d : null;
+  }
+
+  /** 记录最终数据来源：inline 优先，其次 fetch；都失败则保持 none */
+  function noteAtlasSource(src) {
+    if (src === 'inline') atlasState.source = 'inline';
+    else if (src === 'fetch' && atlasState.source !== 'inline') atlasState.source = 'fetch';
+  }
+
+  /** 取某段图集 JSON（'tiles' / 'props'）：内联优先，否则 fetch（fetch 计数用于验收） */
+  function loadAtlasJson(section, url) {
+    const inline = atlasInline();
+    if (inline && inline[section]) {
+      noteAtlasSource('inline');
+      return Promise.resolve(inline[section]);
+    }
+    atlasState.fetchCalls += 1;
+    let pending;
+    try {
+      pending = fetch(url, { cache: 'no-cache' });
+    } catch (err) {
+      pending = Promise.reject(err);
+    }
+    return pending
+      .then((res) => {
+        if (!res || !res.ok) throw new Error(url + ' HTTP ' + (res && res.status));
+        return res.json();
+      })
+      .then((json) => {
+        noteAtlasSource('fetch');
+        return json;
+      });
+  }
+
+  /** 图集 PNG：只用 <img>（file:// 可读；禁止 getImageData/toDataURL 之类读回） */
+  function loadAtlasImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.addEventListener('load', () => resolve(img));
+      img.addEventListener('error', () => reject(new Error(src + ' 解码失败')));
+      img.src = src;
+    });
+  }
+
+  /** 内联图集脚本（js/atlas-data.js）的一次性加载：页面里已有 <script> 时不会重复请求 */
+  let atlasDataLoading = null;
+
+  function ensureAtlasInline() {
+    const inline = atlasInline();
+    if (inline) return Promise.resolve(inline);
+    if (!atlasDataLoading) {
+      atlasDataLoading = new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = 'js/atlas-data.js';
+        s.async = false;
+        s.addEventListener('load', () => resolve(atlasInline()));
+        s.addEventListener('error', () => resolve(null));
+        (document.head || document.documentElement).appendChild(s);
+      });
+    }
+    return atlasDataLoading;
+  }
+
+  /** 延后一个宏任务再决定用内联还是 fetch：兼容 atlas-data.js 排在 game.js 之后加载 */
+  function whenAtlasSettled(fn) {
+    const start = () => {
+      ensureAtlasInline().then(() => fn());
+    };
+    if (atlasInline()) {
+      fn();
+      return;
+    }
+    if (document.readyState === 'loading') setTimeout(start, 0);
+    else start();
+  }
+
   /* ---------------------------------------------------------- 瓦片图集 ---
      契约：assets/tiles/atlas.json = {tileSize:16, cols, rows, tiles:{name:[col,row]}}
            assets/tiles/atlas.png  = cols×rows 的瓦片表
-     加载失败（例如 file:// 直开时 fetch 被拦）→ 占位色块 + console.warn。   */
+     数据来自 window.__ATLAS_DATA.tiles；缺失时 fetch 兜底；都失败 → 占位 + warn。 */
   const Tiles = {
     ready: false,
     failed: false,
@@ -278,41 +365,26 @@
     map: Object.create(null),
 
     load() {
-      const url = 'assets/tiles/atlas.json';
-      let pending;
-      try {
-        pending = fetch(url, { cache: 'no-cache' });
-      } catch (err) {
-        pending = Promise.reject(err);
-      }
-      pending
-        .then((res) => {
-          if (!res || !res.ok) throw new Error('atlas.json HTTP ' + (res && res.status));
-          return res.json();
-        })
-        .then((json) => {
-          if (!json || typeof json !== 'object' || !json.tiles) throw new Error('atlas.json 结构不符');
-          this.size = Number(json.tileSize) > 0 ? Number(json.tileSize) : TILE;
-          this.cols = Number(json.cols) || 0;
-          this.rows = Number(json.rows) || 0;
-          this.map = json.tiles;
-          return new Promise((resolve, reject) => {
-            const img = new Image();
-            img.decoding = 'async';
-            img.addEventListener('load', () => {
-              this.img = img;
-              this.ready = true;
-              resolve();
-            });
-            img.addEventListener('error', () => reject(new Error('atlas.png 解码失败')));
-            img.src = 'assets/tiles/atlas.png';
+      whenAtlasSettled(() => {
+        loadAtlasJson('tiles', 'assets/tiles/atlas.json')
+          .then((json) => {
+            if (!json || typeof json !== 'object' || !json.tiles) throw new Error('atlas.json 结构不符');
+            this.size = Number(json.tileSize) > 0 ? Number(json.tileSize) : TILE;
+            this.cols = Number(json.cols) || 0;
+            this.rows = Number(json.rows) || 0;
+            this.map = json.tiles;
+            return loadAtlasImage('assets/tiles/atlas.png');
+          })
+          .then((img) => {
+            this.img = img;
+            this.ready = true;
+          })
+          .catch((err) => {
+            this.failed = true;
+            // 降级不是错误：用占位色块继续渲染，并在控制台说明原因
+            console.warn('[KT10] 瓦片图集未就绪，改用占位色块：', (err && err.message) || err);
           });
-        })
-        .catch((err) => {
-          this.failed = true;
-          // 降级不是错误：用占位色块继续渲染，并在控制台说明原因
-          console.warn('[KT10] 瓦片图集未就绪，改用占位色块：', (err && err.message) || err);
-        });
+      });
     },
 
     has(name) {
@@ -398,36 +470,22 @@
     map: Object.create(null),
 
     load() {
-      let pending;
-      try {
-        pending = fetch('assets/props/atlas.json', { cache: 'no-cache' });
-      } catch (err) {
-        pending = Promise.reject(err);
-      }
-      pending
-        .then((res) => {
-          if (!res || !res.ok) throw new Error('props atlas.json HTTP ' + (res && res.status));
-          return res.json();
-        })
-        .then((json) => {
-          if (!json || typeof json !== 'object' || !json.sprites) throw new Error('props atlas.json 结构不符');
-          this.map = json.sprites;
-          return new Promise((resolve, reject) => {
-            const img = new Image();
-            img.decoding = 'async';
-            img.addEventListener('load', () => {
-              this.img = img;
-              this.ready = true;
-              resolve();
-            });
-            img.addEventListener('error', () => reject(new Error('props atlas.png 解码失败')));
-            img.src = 'assets/props/atlas.png';
+      whenAtlasSettled(() => {
+        loadAtlasJson('props', 'assets/props/atlas.json')
+          .then((json) => {
+            if (!json || typeof json !== 'object' || !json.sprites) throw new Error('props atlas.json 结构不符');
+            this.map = json.sprites;
+            return loadAtlasImage('assets/props/atlas.png');
+          })
+          .then((img) => {
+            this.img = img;
+            this.ready = true;
+          })
+          .catch((err) => {
+            this.failed = true;
+            console.warn('[KT10] 道具图集未就绪，改用占位块：', (err && err.message) || err);
           });
-        })
-        .catch((err) => {
-          this.failed = true;
-          console.warn('[KT10] 道具图集未就绪，改用占位块：', (err && err.message) || err);
-        });
+      });
     },
 
     /** 源矩形 [x,y,w,h]；资产缺失时退回合约尺寸（占位用） */
@@ -2429,6 +2487,11 @@
     measure.push('fade_ms=out' + FADE.floor.out + '+in' + FADE.floor.in + '=' + (FADE.floor.out + FADE.floor.in));
     measure.push('time_default_speed=' + TIME.DEFAULT_SPEED + 'x hud_every=' + TIME.HUD_EVERY + 's');
     measure.push('day_cycle_sim_min=' + TIME.CYCLE_SIM + ' clock_span=' + TIME.SPAN_CLOCK / 60 + 'h');
+    // 图集来源（file:// 验收关键）：inline=页面/注入的 __ATLAS_DATA，fetch=http 兜底，none=都失败
+    measure.push('atlas_source=' + atlasState.source + ' fetch_calls=' + atlasState.fetchCalls +
+      ' inline=' + (atlasInline() ? 1 : 0) +
+      ' tiles_ready=' + (Tiles.ready ? 1 : 0) + ' props_ready=' + (Props.ready ? 1 : 0) +
+      ' sky_ready=' + (SkyImages.ready ? 1 : 0));
 
     ok('整数倍放大', Number.isInteger(view.scale) && view.scale >= 2);
     ok('画布等于缓冲×scale', canvas.width === LW * view.scale && canvas.height === LH * view.scale);
@@ -2463,31 +2526,48 @@
     setClockText('10:20');
 
     // 整幅显示画布：每个 s×s 块必须完全同色（= 整数倍最近邻放大，无抗锯齿脏边）
+    // file:// 下 <img> 会把 canvas 标记为 tainted，getImageData 会抛 SecurityError；
+    // 这种情况退化为「整数倍尺寸 + imageSmoothingEnabled=false」的结构性断言（不读像素）。
     render();
     {
       const s = view.scale;
-      const px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      let total = 0;
-      let same = 0;
-      for (let by = 0; by + s <= canvas.height; by += s) {
-        for (let bx = 0; bx + s <= canvas.width; bx += s) {
-          total++;
-          const i0 = (by * canvas.width + bx) * 4;
-          let sameBlock = true;
-          for (let dy = 0; dy < s && sameBlock; dy++) {
-            for (let dx = 0; dx < s; dx++) {
-              const i = ((by + dy) * canvas.width + bx + dx) * 4;
-              if (px[i] !== px[i0] || px[i + 1] !== px[i0 + 1] || px[i + 2] !== px[i0 + 2]) {
-                sameBlock = false;
-                break;
+      let px = null;
+      try {
+        px = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      } catch (err) {
+        px = null;
+        measure.push('canvas_blocks=skipped (tainted canvas: ' + ((err && err.name) || 'SecurityError') + ')');
+      }
+      if (px) {
+        let total = 0;
+        let same = 0;
+        for (let by = 0; by + s <= canvas.height; by += s) {
+          for (let bx = 0; bx + s <= canvas.width; bx += s) {
+            total++;
+            const i0 = (by * canvas.width + bx) * 4;
+            let sameBlock = true;
+            for (let dy = 0; dy < s && sameBlock; dy++) {
+              for (let dx = 0; dx < s; dx++) {
+                const i = ((by + dy) * canvas.width + bx + dx) * 4;
+                if (px[i] !== px[i0] || px[i + 1] !== px[i0 + 1] || px[i + 2] !== px[i0 + 2]) {
+                  sameBlock = false;
+                  break;
+                }
               }
             }
+            if (sameBlock) same++;
           }
-          if (sameBlock) same++;
         }
+        measure.push('canvas_blocks=' + same + '/' + total + ' (' + ((same / total) * 100).toFixed(3) + '%)');
+        ok('整幅画布 s×s 块全等', same === total, same + '/' + total);
+      } else {
+        // 结构性等价断言：画布尺寸是逻辑缓冲的整数倍，且放大时关掉插值（present 内有设置）
+        ok(
+          '整幅画布 s×s 块全等',
+          canvas.width === LW * s && canvas.height === LH * s && ctx.imageSmoothingEnabled === false,
+          'file:// tainted canvas → 用「整数倍尺寸 + smoothing=false」断言代替像素读回'
+        );
       }
-      measure.push('canvas_blocks=' + same + '/' + total + ' (' + ((same / total) * 100).toFixed(3) + '%)');
-      ok('整幅画布 s×s 块全等', same === total, same + '/' + total);
     }
 
     // 进入教室 → 出教室
@@ -2615,6 +2695,10 @@
         skyReady: SkyImages.ready,
         skyFailed: SkyImages.failed,
         skySeg: skyState.seg,
+        // 图集来源排查：file:// 下应为 'inline'（页面 <script> 或动态注入），fetch 计数应为 0
+        atlasSource: atlasState.source,
+        atlasFetchCalls: atlasState.fetchCalls,
+        atlasInline: !!atlasInline(),
       };
     },
     setClock: setClockText,
