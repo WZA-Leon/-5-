@@ -23,11 +23,11 @@
 </head>
 <body>
   <button class="ui-btn corner" id="btn-fullscreen" type="button" aria-label="全屏" title="全屏">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+    <span class="ui-icon ui-icon--fullscreen" aria-hidden="true"></span>
   </button>
   <button class="ui-btn corner right" id="btn-sound" type="button" aria-label="声音开关" aria-pressed="true" title="声音">
-    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-on"><path d="M4 9h3l4-4v14l-4-4H4z" /><path d="M15 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" /></svg>
-    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-off"><path d="M4 9h3l4-4v14l-4-4H4z" /><path d="M16 9l5 6M21 9l-5 6" /></svg>
+    <span class="ui-icon ui-icon--sound-on icon-on" aria-hidden="true"></span>
+    <span class="ui-icon ui-icon--sound-off icon-off" aria-hidden="true"></span>
   </button>
 
   <main id="stage" aria-label="校园走廊与教室游戏区域">
@@ -38,7 +38,7 @@
       <div class="hud__bar"><i id="progress-fill"></i></div>
       <div class="hud__meta">
         <span id="room-label">1F · 走廊</span>
-        <span id="theme-label">午后阳光</span>
+        <span id="theme-label">10:00 · 午后</span>
       </div>
     </div>
 
@@ -50,7 +50,9 @@
           <span class="map__room" data-room="5">5</span>
           <span class="map__room" data-room="6">6</span>
         </span>
-        <span class="map__stair" aria-hidden="true">↕</span>
+        <span class="map__stair" aria-hidden="true">
+          <span class="ui-icon ui-icon--arrow-up"></span><span class="ui-icon ui-icon--arrow-down"></span>
+        </span>
       </div>
       <div class="map__row" data-floor="1">
         <span class="map__tag">1F</span>
@@ -59,7 +61,19 @@
           <span class="map__room" data-room="2">2</span>
           <span class="map__room" data-room="3">3</span>
         </span>
-        <span class="map__stair" aria-hidden="true">↕</span>
+        <span class="map__stair" aria-hidden="true">
+          <span class="ui-icon ui-icon--arrow-up"></span><span class="ui-icon ui-icon--arrow-down"></span>
+        </span>
+      </div>
+      <!-- 0F：室外操场（从 1F 走廊右端的楼梯间下去） -->
+      <div class="map__row" data-floor="0">
+        <span class="map__tag">0F</span>
+        <span class="map__rooms">
+          <span class="map__room map__room--wide">操场</span>
+        </span>
+        <span class="map__stair" aria-hidden="true">
+          <span class="ui-icon ui-icon--arrow-up"></span><span class="ui-icon ui-icon--arrow-down"></span>
+        </span>
       </div>
     </div>
 
@@ -74,15 +88,15 @@
 
     <div class="pad" id="pad">
       <button class="pad__btn" data-dir="-1" type="button" aria-label="向左走">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
+        <span class="ui-icon ui-icon--pad-left" aria-hidden="true"></span>
       </button>
       <button class="pad__btn" data-dir="1" type="button" aria-label="向右走">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+        <span class="ui-icon ui-icon--pad-right" aria-hidden="true"></span>
       </button>
     </div>
 
     <button class="menu" id="btn-menu" type="button" aria-label="打开暂停菜单" title="暂停菜单">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      <span class="ui-icon ui-icon--menu" aria-hidden="true"></span>
     </button>
 
     <div class="loading" id="loading">
@@ -106,13 +120,13 @@
 
         <nav class="home__menu" id="home-menu" aria-label="主菜单">
           <button class="pixel-btn pixel-btn--primary" id="btn-start" type="button" aria-label="开始游戏">
-            <span class="pixel-btn__mark" aria-hidden="true">▶</span>开始游戏
+            <span class="pixel-btn__mark ui-icon ui-icon--play" aria-hidden="true"></span>开始游戏
           </button>
           <button class="pixel-btn" id="btn-settings" type="button" aria-label="打开游戏设置">
-            <span class="pixel-btn__mark" aria-hidden="true">▶</span>游戏设置
+            <span class="pixel-btn__mark ui-icon ui-icon--menu" aria-hidden="true"></span>游戏设置
           </button>
           <button class="pixel-btn" id="btn-achievements" type="button" aria-label="查看成就">
-            <span class="pixel-btn__mark" aria-hidden="true">▶</span>查看成就
+            <span class="pixel-btn__mark ui-icon ui-icon--star-on" aria-hidden="true"></span>查看成就
           </button>
         </nav>
 
@@ -150,6 +164,19 @@
 
         <div class="setting">
           <div class="setting__text">
+            <span class="setting__label">时间流速</span>
+            <span class="setting__desc">现实 1 秒 = 游戏 1 分钟（标准 60×），一天约 8 分钟</span>
+          </div>
+          <div class="pixel-seg" id="set-speed" role="radiogroup" aria-label="时间流速">
+            <button class="pixel-seg__btn" type="button" role="radio" aria-checked="false" data-speed="slow" aria-label="时间流速慢，30 倍">慢</button>
+            <button class="pixel-seg__btn" type="button" role="radio" aria-checked="true" data-speed="normal" aria-label="时间流速标准，60 倍">标准</button>
+            <button class="pixel-seg__btn" type="button" role="radio" aria-checked="false" data-speed="fast" aria-label="时间流速快，120 倍">快</button>
+            <button class="pixel-seg__btn" type="button" role="radio" aria-checked="false" data-speed="pause" aria-label="暂停时间流逝">暂停</button>
+          </div>
+        </div>
+
+        <div class="setting">
+          <div class="setting__text">
             <span class="setting__label">操作提示</span>
             <span class="setting__desc">是否显示画面顶部的按键提示</span>
           </div>
@@ -169,7 +196,7 @@
       <div class="home__card home__card--sheet">
         <p class="home__eyebrow" aria-hidden="true">ACHIEVEMENTS</p>
         <h2 class="home__title home__title--sm" id="achv-title">成就</h2>
-        <p class="home__sheet-sub"><span id="achv-count">0 / 7</span> 已解锁</p>
+        <p class="home__sheet-sub"><span id="achv-count">0 / 8</span> 已解锁</p>
         <ul class="achv-list" id="achv-list"></ul>
         <div class="home__sheet-actions">
           <button class="pixel-btn" id="btn-achievements-back" type="button" aria-label="返回主菜单">返回</button>
@@ -181,15 +208,15 @@
   <!-- 游戏内暂停菜单：Esc 或右上角菜单按钮打开 -->
   <div class="pause" id="pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" tabindex="-1" hidden>
     <div class="home__card pause__card">
-      <p class="home__eyebrow" aria-hidden="true">PAUSED</p>
+      <p class="home__eyebrow" aria-hidden="true"><span class="ui-icon ui-icon--pause"></span>PAUSED</p>
       <h2 class="home__title home__title--sm" id="pause-title">游戏暂停</h2>
       <p class="home__subtitle">走廊里的一切都停下来了。</p>
       <nav class="pause__menu" aria-label="暂停菜单">
         <button class="pixel-btn pixel-btn--primary" id="btn-resume" type="button" aria-label="继续游戏">
-          <span class="pixel-btn__mark" aria-hidden="true">▶</span>继续
+          <span class="pixel-btn__mark ui-icon ui-icon--play" aria-hidden="true"></span>继续
         </button>
         <button class="pixel-btn" id="btn-return-home" type="button" aria-label="返回主页">
-          <span class="pixel-btn__mark" aria-hidden="true">▶</span>返回主页
+          <span class="pixel-btn__mark ui-icon ui-icon--menu" aria-hidden="true"></span>返回主页
         </button>
       </nav>
       <p class="home__keys"><kbd>Esc</kbd> 继续游戏</p>

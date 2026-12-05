@@ -1,19 +1,46 @@
 /* ==========================================================================
    课间十分钟 · 走廊漫步
-   纯原生 CSS：布局、响应式定位、UI 组件（画布内容由 game.js 绘制）
+   --------------------------------------------------------------------------
+   纯原生 CSS：像素化页面外壳、16:9 舞台、游戏内 UI（HUD / 地图 / 提示 / 按钮）。
+
+   像素化约定（全站统一）：
+     · 字体：内置 Unifont（assets/fonts/unifont-subset.woff2，16px 基准网格）。
+       只允许 16px / 32px（及其整数倍），line-height 16px / 32px，
+       letter-spacing 恒为 0；不使用 font-weight（合成粗体会糊）。
+     · 形状：border-radius 0、2px/4px/8px 硬边、box-shadow 4~8px 偏移无 blur；
+       去掉全部 backdrop-filter / blur / 柔和渐变。
+     · 图标：使用 assets/ui/atlas.png 的 icon_*（运行时由 js/home.js 注入
+       CSS 变量 --icon-*；未注入时仅留空白槽位，不影响可用性）。
+     · 面板/按钮：9-slice 切片由 js/home.js 运行时从 atlas 裁出并写入
+       --slice-*，本文件只在有变量时启用 border-image；没有则退回纯 CSS 硬边。
    ========================================================================== */
+
+@font-face {
+  font-family: "Unifont";
+  src:
+    url("../assets/fonts/unifont-subset.woff2") format("woff2"),
+    url("../assets/fonts/unifont-18.0.01.otf") format("opentype");
+  font-display: block;
+  font-style: normal;
+  font-weight: 400;
+}
 
 :root {
   --ui-ink: #22243a;
-  --ui-paper: #fdfbf6;
+  --ui-paper: #f4f0e4;
   --ui-accent: #e8474a;
-  --ui-line: rgba(24, 24, 40, 0.16);
-  --radius: 14px;
+  --ui-line: #0b0c18;
+  --ui-dark: #141622;
+  --ui-dark-2: #1d2033;
+  --ui-shadow: #07080f;
+  --ui-ring: #ffd166;
+  --radius: 0px;
+  --font-pixel: "Unifont", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 *,
@@ -32,11 +59,17 @@ body {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background:
-    radial-gradient(120% 90% at 50% 0%, #3a3f63 0%, #1d1f31 55%, #14151f 100%);
-  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* 像素网格底：重复线性渐变，无模糊 */
+  background-color: #0b0c18;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 32px);
   color: var(--ui-ink);
-  -webkit-font-smoothing: antialiased;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   user-select: none;
@@ -44,22 +77,19 @@ body {
 }
 
 /* ---------------------------------------------------------------- 舞台 ---
-   锁定 16:9，同时不超出视口（考虑安全区与角落按钮占位）。 */
+   JS 会把舞台尺寸设成 480s × 270s（整数倍最近邻）；这里只加像素外框。
+   外框用 box-shadow 而不是 border，避免改变内容盒尺寸、破坏 1:1 映射。 */
 #stage {
-  --margin-top: calc(56px + var(--safe-top));
-  --margin-bottom: calc(16px + var(--safe-bottom));
-
   position: relative;
-  width: min(100vw, calc((100vh - var(--margin-top) - var(--margin-bottom)) * 16 / 9));
+  width: min(100vw, calc((100vh - 72px) * 16 / 9));
   aspect-ratio: 16 / 9;
-  max-height: calc(100vh - var(--margin-top) - var(--margin-bottom));
+  max-height: calc(100vh - 72px);
   overflow: hidden;
-  border-radius: clamp(12px, 2.4vmin, 26px);
-  background: #d8e6ef;
+  border-radius: 0;
+  background: #0b0c18;
   box-shadow:
-    0 2px 0 rgba(255, 255, 255, 0.08) inset,
-    0 30px 70px -20px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(255, 255, 255, 0.12);
+    0 0 0 4px var(--ui-ink),
+    10px 10px 0 4px var(--ui-shadow);
   isolation: isolate;
 }
 
@@ -67,87 +97,157 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  image-rendering: auto;
+  /* 画布后备缓冲 = 逻辑缓冲 × 整数倍，浏览器只做 1:1 映射；
+     pixelated 是保险丝：DPR 变化或强制缩放时也不会糊。 */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ------------------------------------------------------------ 像素图标 ---
+   运行时 js/home.js 从 assets/ui/atlas.png 裁出 16×16 / 32×32 图标，
+   以 --icon-* 变量注入；未注入时留空槽（按钮文字/aria-label 仍在）。 */
+.ui-icon {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.ui-icon--32 {
+  width: 32px;
+  height: 32px;
+}
+
+.ui-icon--play { background-image: var(--icon-play, none); }
+.ui-icon--sound-on { background-image: var(--icon-sound-on, none); }
+.ui-icon--sound-off { background-image: var(--icon-sound-off, none); }
+.ui-icon--fullscreen { background-image: var(--icon-fullscreen, none); }
+.ui-icon--menu { background-image: var(--icon-menu, none); }
+.ui-icon--star-on { background-image: var(--icon-star-on, none); }
+.ui-icon--star-off { background-image: var(--icon-star-off, none); }
+.ui-icon--lock { background-image: var(--icon-lock, none); }
+.ui-icon--clock { background-image: var(--icon-clock, none); }
+.ui-icon--arrow-left { background-image: var(--icon-arrow-left, none); }
+.ui-icon--arrow-right { background-image: var(--icon-arrow-right, none); }
+.ui-icon--arrow-up { background-image: var(--icon-arrow-up, none); }
+.ui-icon--arrow-down { background-image: var(--icon-arrow-down, none); }
+.ui-icon--check { background-image: var(--icon-check, none); }
+.ui-icon--close { background-image: var(--icon-close, none); }
+.ui-icon--logo { background-image: var(--logo-mark, none); }
+/* v2 追加资产：大号摇杆键 / E 键帽 / 暂停 / 安装；未落盘时回退到旧图标 */
+.ui-icon--pad-left { background-image: var(--icon-pad-left, var(--icon-arrow-left, none)); }
+.ui-icon--pad-right { background-image: var(--icon-pad-right, var(--icon-arrow-right, none)); }
+.ui-icon--pause { background-image: var(--icon-pause, none); }
+.ui-icon--install { background-image: var(--icon-install, none); }
+.ui-icon--action-key { background-image: var(--icon-action-key, none); }
+
+/* 9-slice 边框图与 atlas 图标一律最近邻，DPR 变化时也不糊 */
+.hud,
+.map,
+.action,
+.toast,
+.pad__btn,
+.ui-btn.corner,
+.menu,
+.pwa-toast {
+  image-rendering: pixelated;
 }
 
 /* ------------------------------------------------------------- 顶栏 HUD --- */
 .hud {
   position: absolute;
-  top: clamp(8px, 2.2%, 22px);
-  left: clamp(8px, 2.2%, 22px);
+  top: 16px;
+  left: 16px;
   display: grid;
-  gap: 6px;
-  padding: clamp(7px, 1.1%, 12px) clamp(10px, 1.6%, 16px);
-  min-width: min(46%, 340px);
-  border-radius: var(--radius);
-  background: rgba(253, 251, 246, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 8px 22px -12px rgba(30, 30, 60, 0.55);
-  backdrop-filter: blur(8px) saturate(1.1);
-  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  gap: 8px;
+  min-width: 352px;
+  max-width: min(46%, 420px);
+  padding: 8px 16px;
+  color: var(--ui-ink);
+  background-color: var(--ui-paper);
+  border: 8px solid transparent;
+  border-color: var(--ui-ink);
+  border-image-source: var(--slice, var(--slice-panel, none));
+  border-image-slice: 8 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  box-shadow: 4px 4px 0 var(--ui-shadow);
   pointer-events: none;
-  font-variant-numeric: tabular-nums;
 }
 
 .hud__title {
-  font-size: clamp(11px, 1.55vmin + 4px, 17px);
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  color: #2b2d47;
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--ui-ink);
 }
 
 .hud__bar {
-  height: clamp(4px, 0.8vmin, 7px);
-  border-radius: 99px;
-  background: rgba(34, 36, 58, 0.13);
-  overflow: hidden;
+  position: relative;
+  height: 16px;
+  border: 4px solid var(--ui-ink);
+  border-width: 4px 8px;
+  border-image-source: var(--slice, var(--slice-bar-track, none));
+  border-image-slice: 4 8 4 8 fill;
+  border-image-width: 4px 8px;
+  border-image-repeat: stretch;
+  background-color: var(--ui-dark);
+  image-rendering: pixelated;
 }
 
 .hud__bar > i {
   display: block;
-  width: 0%;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #ff9d5c, var(--ui-accent));
-  transition: width 0.18s linear;
+  width: 0;
+  height: 8px;
+  background-color: var(--ui-accent);
+  background-image: var(--slice-bar-fill-center, none);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  transition: width 0.12s steps(4, end);
 }
 
 .hud__meta {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 12px;
-  font-size: clamp(9px, 1.2vmin + 3px, 13px);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: rgba(34, 36, 58, 0.68);
+  gap: 8px;
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--ui-ink);
 }
 
 /* ------------------------------------------------------------- 楼层地图 --- */
 .map {
   position: absolute;
-  top: clamp(58px, 12%, 94px);
-  right: clamp(10px, 2%, 22px);
+  top: 72px;
+  right: 16px;
   display: grid;
-  gap: 4px;
-  padding: 7px 8px;
-  border-radius: 10px;
-  background: rgba(24, 26, 42, 0.54);
-  color: #f5f1e8;
-  box-shadow: 0 8px 22px -14px rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  gap: 8px;
+  padding: 8px;
+  color: var(--ui-paper);
+  background-color: var(--ui-dark);
+  border: 8px solid transparent;
+  border-color: var(--ui-ink);
+  border-image-source: var(--slice, var(--slice-panel-dark, none));
+  border-image-slice: 8 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  box-shadow: 4px 4px 0 var(--ui-shadow);
   pointer-events: none;
-  font-size: clamp(8px, 1vmin + 3px, 11px);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
 .map__row {
   display: flex;
   align-items: center;
-  gap: 4px;
-  opacity: 0.38;
-  transition: opacity 0.25s ease;
+  gap: 8px;
+  opacity: 0.5;
 }
 
 .map__row.is-current {
@@ -155,74 +255,83 @@ body {
 }
 
 .map__tag {
-  width: 24px;
-  letter-spacing: 0.02em;
-  color: rgba(255, 255, 255, 0.72);
+  width: 32px;
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0;
+  color: var(--ui-paper);
 }
 
 .map__rooms {
   display: flex;
-  gap: 3px;
+  gap: 4px;
 }
 
 .map__room {
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 17px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.76);
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(244, 240, 228, 0.32);
+  background-color: var(--ui-dark-2);
+  color: var(--ui-paper);
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0;
 }
 
 .map__row.is-current .map__room {
-  background: rgba(255, 255, 255, 0.24);
-  color: #fff;
+  border-color: rgba(244, 240, 228, 0.7);
 }
 
 .map__room.is-active {
-  background: var(--ui-accent);
-  color: #fff;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+  background-color: var(--ui-accent);
+  border-color: var(--ui-paper);
+  color: #ffffff;
+}
+
+/* 0F 那一行没有三间教室，用一个宽一点的「操场」标签 */
+.map__room--wide {
+  width: auto;
+  min-width: 48px;
+  padding: 0 8px;
 }
 
 .map__stair {
+  display: flex;
+  align-items: center;
+  gap: 0;
   margin-left: auto;
-  color: rgba(255, 255, 255, 0.52);
-  font-size: 13px;
-  line-height: 1;
-}
-
-.map__row.is-current .map__stair {
-  color: #ffd166;
 }
 
 /* ------------------------------------------------------------- 互动按钮 --- */
 .action {
   position: absolute;
   left: 50%;
-  bottom: clamp(106px, 18%, 140px);
+  bottom: 128px;
   translate: -50% 8px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 14px 7px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 99px;
-  background: rgba(24, 26, 42, 0.82);
-  color: #fff;
-  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.8);
-  font: inherit;
-  font-size: clamp(11px, 1.25vmin + 3px, 14px);
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  padding: 8px 16px;
+  border: 8px solid transparent;
+  border-color: var(--ui-ink);
+  border-image-source: var(--slice, var(--slice-button, none));
+  border-image-slice: 8 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  background-color: var(--ui-paper);
+  color: var(--ui-ink);
+  box-shadow: 4px 4px 0 var(--ui-shadow);
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
   cursor: pointer;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition: opacity 0.18s ease, translate 0.18s ease, background-color 0.15s ease;
+  transition: opacity 0.12s steps(2, end), translate 0.12s steps(2, end);
 }
 
 .action[hidden] {
@@ -236,75 +345,94 @@ body {
 }
 
 .action:hover {
-  background: rgba(24, 26, 42, 0.94);
+  --slice: var(--slice-button-hover, var(--slice-button));
 }
 
 .action:active {
-  scale: 0.97;
+  --slice: var(--slice-button-active, var(--slice-button));
+  translate: -50% 2px;
+  box-shadow: 2px 2px 0 var(--ui-shadow);
 }
 
 .action__key {
   display: grid;
   place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 5px;
-  border-radius: 6px;
-  background: #fdfbf6;
-  color: #2b2d47;
-  font-size: 11px;
-  font-weight: 900;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 4px solid var(--ui-ink);
+  background-color: var(--ui-paper);
+  color: var(--ui-ink);
+  font-size: 16px;
+  line-height: 16px;
+  /* v2：E 键帽图覆盖在 24×24 键帽上；图未就绪时继续显示文字 E */
+  background-image: var(--icon-action-key, none);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 16px 16px;
+  image-rendering: pixelated;
+}
+
+html.ui-atlas-v2 .action__key {
+  color: transparent;
 }
 
 /* ------------------------------------------------------------- 操作提示 --- */
 .hint {
   position: absolute;
-  top: clamp(8px, 2.2%, 22px);
+  top: 120px;
   left: 50%;
   translate: -50% 0;
-  max-width: min(60%, 520px);
-  padding: 6px 12px;
-  border-radius: 99px;
-  background: rgba(24, 26, 42, 0.6);
-  color: #fff;
-  font-size: clamp(9px, 1.05vmin + 3.5px, 13px);
-  line-height: 1.5;
-  letter-spacing: 0.02em;
+  max-width: min(72%, 760px);
+  padding: 8px 16px;
+  border: 4px solid var(--ui-ink);
+  background-color: var(--ui-dark);
+  color: var(--ui-paper);
+  box-shadow: 4px 4px 0 var(--ui-shadow);
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   pointer-events: none;
-  transition: opacity 0.6s ease, translate 0.6s ease;
+  transition: opacity 0.2s steps(3, end), translate 0.2s steps(3, end);
 }
 
 .hint.is-hidden {
   opacity: 0;
-  translate: -50% -10px;
+  translate: -50% -8px;
 }
 
 .hint kbd {
-  display: inline-block;
-  min-width: 1.6em;
-  margin: 0 1px;
-  padding: 0 4px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  font: inherit;
-  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+  min-width: 32px;
+  height: 28px;
+  margin: 0 2px;
+  padding: 0 2px;
+  /* keycap 24×24，border 6：9-slice 拉伸内容区，文字仍 16px */
+  border: 6px solid transparent;
+  border-color: var(--ui-ink);
+  border-image-source: var(--slice-keycap, none);
+  border-image-slice: 6 fill;
+  border-image-width: 6px;
+  border-image-repeat: stretch;
+  background-color: var(--ui-paper);
+  color: var(--ui-ink);
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  line-height: 16px;
   text-align: center;
+  vertical-align: middle;
+  image-rendering: pixelated;
 }
 
 /* ------------------------------------------------------- 触屏方向按钮 --- */
 .pad {
   position: absolute;
-  inset: auto 0 clamp(12px, 3%, 26px) 0;
+  inset: auto 0 24px 0;
   display: flex;
   justify-content: center;
-  gap: clamp(22px, 8%, 90px);
+  gap: 64px;
   pointer-events: none;
 }
 
@@ -312,75 +440,101 @@ body {
   pointer-events: auto;
   display: grid;
   place-items: center;
-  width: clamp(46px, 8.5vmin, 74px);
-  aspect-ratio: 1;
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  border-radius: 50%;
-  background: rgba(253, 251, 246, 0.55);
-  box-shadow: 0 6px 18px -8px rgba(20, 22, 40, 0.6), 0 0 0 1px rgba(20, 22, 40, 0.06);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: #2b2d47;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 8px solid transparent;
+  border-color: var(--ui-ink);
+  border-image-source: var(--slice, var(--slice-button, none));
+  border-image-slice: 8 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  background-color: var(--ui-paper);
+  color: var(--ui-ink);
+  box-shadow: 4px 4px 0 var(--ui-shadow);
   cursor: pointer;
-  transition: transform 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
   touch-action: none;
 }
 
-.pad__btn svg {
-  width: 46%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.pad__btn .ui-icon {
+  width: 32px;
+  height: 32px;
 }
 
 .pad__btn.is-active,
 .pad__btn:active {
-  transform: scale(0.94);
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 2px 6px -2px rgba(20, 22, 40, 0.5), 0 0 0 2px rgba(232, 71, 74, 0.45);
+  --slice: var(--slice-button-active, var(--slice-button));
+  translate: 2px 2px;
+  background-color: #d8d4c8;
+  box-shadow: 2px 2px 0 var(--ui-shadow);
 }
 
-/* -------------------------------------------------------- 右上角小按钮 --- */
+/* -------------------------------------------------------- 右上角小按钮 ---
+   40 = 4px 边框 + 32px 图标 + 4px 边框，正好排在 56px 顶部留白里。 */
 .ui-btn.corner {
   position: fixed;
-  top: calc(10px + var(--safe-top));
+  top: calc(4px + var(--safe-top));
   right: calc(12px + var(--safe-right));
   z-index: 5;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #e9ecf7;
+  border: 4px solid var(--ui-ink);
+  border-radius: 0;
+  background-color: var(--ui-paper);
+  color: var(--ui-ink);
+  box-shadow: 4px 4px 0 var(--ui-shadow);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 
 .ui-btn.corner + .ui-btn.corner {
-  right: calc(54px + var(--safe-right));
+  right: calc(64px + var(--safe-right));
 }
 
 .ui-btn.corner:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background-color: #ffffff;
 }
 
 .ui-btn.corner:active {
-  transform: scale(0.94);
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 var(--ui-shadow);
 }
 
+/* SVG 图标（只有 PWA 安装按钮还在用）保持像素描边 */
 .ui-btn.corner svg {
-  width: 18px;
-  height: 18px;
+  display: none;
+}
+
+.ui-btn.corner.pwa-install {
+  right: calc(116px + var(--safe-right));
+}
+
+.ui-btn.corner.pwa-install svg {
+  display: block;
+  width: 32px;
+  height: 32px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-width: 3;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  image-rendering: pixelated;
+}
+
+/* v2 atlas 有 icon_install：隐藏 pwa.js 注入的内联 SVG，换像素图标；
+   图集未落盘时上面的 SVG 继续兜底。 */
+html.ui-atlas-v2 .ui-btn.corner.pwa-install svg {
+  display: none;
+}
+
+html.ui-atlas-v2 .ui-btn.corner.pwa-install {
+  background-image: var(--icon-install, none);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 32px 32px;
+  image-rendering: pixelated;
 }
 
 #btn-sound .icon-off,
@@ -389,11 +543,56 @@ body {
 }
 
 #btn-sound[aria-pressed="false"] .icon-off {
-  display: block;
+  display: inline-block;
 }
 
 #btn-sound[aria-pressed="false"] {
-  color: rgba(233, 236, 247, 0.45);
+  color: rgba(34, 36, 58, 0.72);
+}
+
+.ui-btn.corner:focus-visible,
+.pad__btn:focus-visible,
+.action:focus-visible {
+  outline: 4px solid var(--ui-ring);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------- 游戏内右上角菜单按钮 --- */
+.menu {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 4px solid var(--ui-ink);
+  background-color: var(--ui-paper);
+  color: var(--ui-ink);
+  box-shadow: 4px 4px 0 var(--ui-shadow);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.menu .ui-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.menu:hover {
+  background-color: #ffffff;
+}
+
+.menu:active {
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 var(--ui-shadow);
+}
+
+.menu:focus-visible {
+  outline: 4px solid var(--ui-ring);
+  outline-offset: 2px;
 }
 
 /* --------------------------------------------------------------- 加载层 --- */
@@ -403,12 +602,13 @@ body {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 14px;
-  background: linear-gradient(#e9f2f7, #cfe0ea);
-  color: #4b5570;
-  font-size: 14px;
-  letter-spacing: 0.2em;
-  transition: opacity 0.5s ease, visibility 0.5s ease;
+  gap: 16px;
+  background-color: #0b0c18;
+  color: var(--ui-paper);
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0;
+  transition: opacity 0.2s steps(2, end), visibility 0.2s steps(2, end);
 }
 
 .loading.is-done {
@@ -421,39 +621,50 @@ body {
 }
 
 .loading__spinner {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 3px solid rgba(75, 85, 112, 0.25);
-  border-top-color: var(--ui-accent);
-  animation: spin 0.9s linear infinite;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 0;
+  background-color: #2a2d40;
+  background-image: var(--logo-mark, none);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 32px 32px;
+  image-rendering: pixelated;
+  animation: pixel-blink 1s steps(2, end) infinite;
 }
 
-@keyframes spin {
-  to {
-    rotate: 360deg;
+@keyframes pixel-blink {
+  50% {
+    opacity: 0.3;
   }
 }
 
 /* ----------------------------------------------------------------- 提示 --- */
 .toast {
   position: absolute;
-  top: clamp(58px, 15%, 120px);
+  top: 184px;
   left: 50%;
   translate: -50% -8px;
-  padding: 8px 18px;
-  border-radius: 99px;
-  background: rgba(24, 26, 42, 0.72);
-  color: #fff;
-  font-size: clamp(11px, 1.3vmin + 3px, 15px);
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  max-width: min(84%, 680px);
+  padding: 8px 16px;
+  border: 8px solid transparent;
+  border-color: var(--ui-ink);
+  border-image-source: var(--slice, var(--slice-toast, none));
+  border-image-slice: 8 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  background-color: var(--ui-dark);
+  color: var(--ui-paper);
+  box-shadow: 4px 4px 0 var(--ui-shadow);
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-align: center;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.35s ease, translate 0.35s ease;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  transition: opacity 0.12s steps(2, end), translate 0.12s steps(2, end);
 }
 
 .toast.is-show {
@@ -463,7 +674,14 @@ body {
 
 /* ------------------------------------------------------------ 响应式 --- */
 
-/* 竖屏 / 窄屏：画面改为铺满，HUD 与按钮紧凑化 */
+/* 时间流速是 4 档，同一行要塞得下：用 #settings 提高优先级，
+   覆盖 css/home.css 里的 .pixel-seg__btn；图标+文字仍各自 16px。 */
+#settings .pixel-seg__btn {
+  min-width: 36px;
+  padding: 0 4px;
+}
+
+/* 竖屏 / 窄屏：舞台铺满，HUD 与按钮紧凑化 */
 @media (max-aspect-ratio: 1/1) {
   #stage {
     width: 100vw;
@@ -471,36 +689,46 @@ body {
     height: 100vh;
     height: 100dvh;
     max-height: none;
-    border-radius: 0;
+    box-shadow: none;
   }
 
   .hud {
+    top: calc(16px + var(--safe-top));
+    left: calc(16px + var(--safe-left));
     min-width: 0;
-    width: auto;
-    max-width: 62%;
+    max-width: calc(100% - 80px);
+    padding: 8px;
+  }
+
+  .menu {
+    top: calc(16px + var(--safe-top));
+    right: calc(16px + var(--safe-right));
   }
 
   .map {
-    top: calc(64px + var(--safe-top));
-    right: 8px;
-    transform: scale(0.92);
-    transform-origin: top right;
-  }
-
-  .action {
-    bottom: calc(150px + var(--safe-bottom));
+    top: calc(120px + var(--safe-top));
+    right: calc(8px + var(--safe-right));
   }
 
   .hint {
     top: auto;
-    bottom: calc(90px + var(--safe-bottom));
+    bottom: calc(120px + var(--safe-bottom));
+    max-width: calc(100% - 32px);
     white-space: normal;
-    max-width: 82%;
+  }
+
+  .action {
+    bottom: calc(200px + var(--safe-bottom));
+  }
+
+  .toast {
+    top: calc(200px + var(--safe-top));
+    white-space: normal;
   }
 
   .pad {
-    inset: auto 0 calc(20px + var(--safe-bottom)) 0;
-    gap: 18%;
+    inset: auto 0 calc(24px + var(--safe-bottom)) 0;
+    gap: 80px;
   }
 }
 
@@ -511,6 +739,11 @@ body {
 
   .hud {
     gap: 4px;
+    padding: 4px 8px;
+  }
+
+  .map {
+    top: 72px;
   }
 }
 
@@ -520,22 +753,15 @@ body {
   .pad__btn,
   .loading,
   .pwa-toast {
-    transition-duration: 0.01ms;
+    transition: none;
   }
 
   .loading__spinner {
-    animation-duration: 2.4s;
+    animation: none;
   }
 }
 
 /* -------------------------------------------------------------- PWA 层 --- */
-/* 安装按钮复用右上角小按钮的视觉，排在已有两个按钮左侧。
-   必须用 .ui-btn.corner.pwa-install 提高优先级，否则会被
-   `.ui-btn.corner + .ui-btn.corner`（right: 54px）盖掉并重叠。 */
-.ui-btn.corner.pwa-install {
-  right: calc(98px + var(--safe-right));
-}
-
 /* 更新提示：底部居中，安全区内，不挡操作区 */
 .pwa-toast {
   position: fixed;
@@ -545,47 +771,42 @@ body {
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   max-width: calc(100vw - 32px);
-  padding: 9px 10px 9px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 99px;
-  background: rgba(24, 26, 42, 0.92);
-  color: #e9ecf7;
-  font-size: clamp(11px, 1.2vmin + 3px, 14px);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.8);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  animation: pwa-toast-in 0.24s ease both;
-}
-
-@keyframes pwa-toast-in {
-  from {
-    opacity: 0;
-    translate: -50% 10px;
-  }
+  padding: 8px 8px 8px 16px;
+  border: 8px solid transparent;
+  border-color: var(--ui-ink);
+  border-image-source: var(--slice, var(--slice-panel-dark, none));
+  border-image-slice: 8 fill;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  background-color: var(--ui-dark);
+  color: var(--ui-paper);
+  box-shadow: 4px 4px 0 var(--ui-shadow);
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0;
 }
 
 .pwa-toast__btn {
   flex: none;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 99px;
-  background: #e8474a;
-  color: #fff;
-  font: inherit;
-  font-size: 0.95em;
+  padding: 4px 8px;
+  border: 4px solid var(--ui-ink);
+  background-color: var(--ui-accent);
+  color: #ffffff;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  line-height: 16px;
+  letter-spacing: 0;
   cursor: pointer;
 }
 
 .pwa-toast__btn:active {
-  transform: scale(0.96);
+  translate: 2px 2px;
 }
 
 .pwa-toast__btn:focus-visible,
 .pwa-install:focus-visible {
-  outline: 2px solid #7fb2ff;
+  outline: 4px solid var(--ui-ring);
   outline-offset: 2px;
 }

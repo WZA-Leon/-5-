@@ -19,15 +19,87 @@ node tools/serve.js
 
 ## 地图与操作
 
-- 出生点在一楼走廊；1 楼为 1-3 班，2 楼为 4-6 班。
+- 出生点在一楼走廊；1 楼为 1-3 班，2 楼为 4-6 班，1F 走廊右端的**下行楼梯间**通往 0F 室外操场。
+- **1F 楼梯分成两个交互点**（互不冲突，靠近按 `E` / 点互动按钮即可）：
+  - 原来的主楼梯（`STAIR_X`，位置不变）：`上 2F 二楼`；
+  - 走廊右端延伸段新增的楼梯间（「↓0F 操场」指示牌）：`下 0F 操场`，0F 里同一位置可以`回 1F 教学楼`。
 - 走廊最右侧是楼梯：靠近后按 `E` / 点击互动按钮上楼或下楼。
 - 走到对应教室门前按 `E` / 点击互动按钮进入教室；教室门旁按 `E` 返回走廊。
 - 走廊右侧有消防栓，左侧有走廊灯开关；靠近后可交互，灯光会实时变暗/变亮，消防栓可开关并喷水。
-- 右上角楼层地图会标记当前楼层与所在/门前教室。
+- 0F 操场：草地 + 跑道（含分道线）+ 篮球架 + 单杠 + 看台/围栏 + 器材室（门可开关，`E` 互动），可左右自由走动。
+- 右上角楼层地图会标记当前楼层与所在/门前教室（2F / 1F / 0F 三行，0F 行显示「操场」）。
 - 进入游戏前会先看到 8-bit 主页（`css/home.css` + `js/home.js`）：`↑`/`↓`（或 `W`/`S`）选择，`Enter`/`Space` 确认，`Esc` 关闭子面板。
-- 主页可打开「游戏设置」（声音 / 像素画质 / 操作提示 / 清除本地数据）与「成就」（7 个成就，进度存 `localStorage['kt10.achv']`）。
+- 主页可打开「游戏设置」（声音 / 像素画质 / **时间流速** / 操作提示 / 清除本地数据）与「成就」（8 个成就，进度存 `localStorage['kt10.achv']`）。
 - 游戏中按 `Esc` 或点右上角菜单按钮打开暂停菜单：继续 / 返回主页；主页显示时主循环暂停 update。
 - 设置持久化在 `localStorage['kt10.settings']`，页面加载时自动应用；声音与右上角声音按钮双向同步。
+
+## 像素渲染管线
+
+- **逻辑帧缓冲 480×270**（`LW`/`LH`）：所有场景、角色、粒子先画在离屏 canvas 里；
+- 显示时按 **整数倍 s** 最近邻放大（`imageSmoothingEnabled = false`）：`s = clamp(floor(min(vw·dpr/480, vh·dpr/270)), 2, 16)`，
+  画布尺寸 = `480s × 270s`，`#stage` 也同步收缩到同一尺寸，所以画面上没有黑边、像素块永远是硬边；
+  1080p 下 s=3（1440×810），2K 下 s=5。
+- **世界坐标 = 逻辑像素**：改造前「画面高 360 设计单位」的坐标统一 `×0.75`（`R()`），
+  相机、碰撞、交互半径、楼层高度与改造前完全一致（1F/2F 的 1–6 班位置不变）。
+- **主角 80×115 逻辑像素**（= 精灵表 320×460 ÷ 4），4×4 像素块 1:1 落地。
+- 地图 = **16px 瓦片 base 层**（`assets/tiles/atlas.*`：墙 / 天花 / 地板 / 草地 / 跑道 / 围栏，1:1 平铺）
+  \+ **场景道具精灵**（`assets/props/atlas.*`，透明背景、固定尺寸，按 1:1 或整数倍 blit）
+  \+ 只在运行时叠加的**文字**（楼层牌 / 黑板 / 门牌号 / 楼梯上下标识，16px Unifont）。
+  代码里不再有门/窗/楼梯/篮球架/单杠/器材室/盆栽/柜/钟/开关/消防栓/黑板框/楼层牌底板/吊灯/跑道白线/天空色带的 canvas 图元绘制，
+  只有定位、整数倍 blit、动效（开合/开关灯/粒子的 rect）、文字与 tint 光照。
+- 三层视差：远景（操场围栏 0.55×）→ 主体 1× → 前景（教室课桌 1.16×）。
+- 资产缺失时（例如 `file://` 直开导致 `fetch` 被拦、或新资产还没生成）自动降级为占位色块 + 时间色天空，并 `console.warn`，不会白屏。
+
+## 场景资产（固定像素素材）
+
+- `assets/props/atlas.png` + `atlas.json` = `{ "sprites": { name: [x,y,w,h] } }`：
+  `door_closed` 48×72 / `door_open` 48×72 / `window_wide` 64×48（窗格透明，后画天空）/
+  `corridor_end` 64×48 / `stair_up` 48×64 / `stair_down` 48×64 / `hoop` 48×80 / `bars` 48×48 /
+  `equip_door` 48×72 / `planter` 24×32 / `locker` 24×40 / `clock_face` 24×24 /
+  `switch_plate_on|off` 16×24 / `hydrant` 16×24 / `sign_board` 64×40（空白底板）/ `chalkboard` 96×64 / `lamp` 32×20（吊杆+灯罩+灯管，顶部=吸顶板）。
+  绘制规则：**只做 1:1 或整数倍 k∈{1,2,3}** 的 `drawImage(atlas, sx,sy,w,h, dx,dy,w·k,h·k)`，永不非整数缩放。
+- `assets/sky/sky_0..4.png` = 480×160 固定像素天空（上午 / 午后 / 黄昏 / 日落 / 夜，含太阳/云/星），
+  0F 整幅 1:1 blit；1F/2F 的窗洞从同一张图裁一块按整数倍放大。切换时段时 **0.4s 双图交叉淡入**（`SKY_BLEND_SEC`）；
+  `sky_0` 与 `sky_4` 是完整白天/夜晚画面，tint 仍会整体作用一次（夜晚更沉、黄昏偏暖）。
+- 器材室 / 0F 回楼门厅 = 墙砖瓦片拼出的小屋体块 + 精灵门/楼梯 + `sign_board` 挂牌，不再画砖墙/屋檐图元。
+
+
+## 全局时间与光照
+
+- 一天 5 段：**上午 / 午后 / 黄昏 / 日落 / 夜**，时钟 06:00 → 次日 06:00 走完一整天。
+- 默认流速 **60×**（现实 1 秒 = 游戏 1 分钟，`CYCLE_SIM = 480` 游戏分钟 = **8 分钟真实**跑完一天）；
+  设置里可切「慢 30× / 标准 60× / 快 120× / 暂停」，进度存进 `kt10.settings.speed`。
+- 光照：整幅逻辑画面按当前时间做一次**量化 multiply tint**（每通道 8 级台阶 + 最高档 255），
+  5 段之间平滑过渡；0F / 1F / 2F 共用同一时间，窗外天空、窗光、吊灯亮度也跟着时间走。
+- HUD 的 `#theme-label` 显示「HH:MM · 时段」（例如 `23:00 · 夜`），DOM 每 0.5s 刷新一次（`TIME.HUD_EVERY`）。
+- 楼层切换：输入锁定 → **300ms 黑场淡出** → 换场 + 楼层字幕（如「0F · 操场」）→ **300ms 淡入** → 解锁（`FADE.floor`）。
+
+## 像素 UI 与内置字体
+
+- 全站文字使用仓库内置 **Unifont**：`assets/fonts/unifont-subset.woff2`（845 字符 / 724 汉字，24KB 子集）+ `assets/fonts/unifont-18.0.01.otf`（5.3MB 完整后备，不预缓存）。
+  `@font-face` 与 `--font-pixel` 在 `css/style.css`；字号只允许 **16px / 32px**，`line-height` 16px / 32px，`letter-spacing: 0`，不使用 `font-weight`（避免合成粗体发糊）。
+- 游戏内 UI（HUD / 楼层地图 / 操作提示 / 互动按钮 / 摇杆 / toast / 加载层 / 右上角按钮）与主页、设置、成就、暂停全部改为硬边像素风：零圆角、2~8px 硬边框、4~8px 偏移投影（无 blur）、无 backdrop-filter。
+- `assets/ui/atlas.png` + `atlas.json` 是 9-slice / 图标图集：`js/home.js` 运行时按 `slices` 的 rect 裁成小图注入 `--slice-*`，用 `border-image` 拉伸面板与按钮；`tiles` 裁成 `--icon-*` 供 `.ui-icon--*`（`image-rendering: pixelated`）。图集缺失时自动退回纯 CSS 硬边。
+- atlas v2 追加：`icon_install` / `icon_pad_left|right` / `icon_action_key` / `icon_pause` /
+  `scrollbar_track|thumb` / `switch_on|off` / `seg_on|off`。界面已无内联 SVG：右上角、摇杆、互动 E 键帽、PWA 安装、开关、分段、kbd 键帽（keycap 9-slice）、滚动条、成就徽章/锁全部走图集；
+  图集未落盘时 PWA 安装保留 SVG、开关保留「开/关」文字、kbd 退回纯 CSS 四边框（双击兜底）。
+- canvas 内文字（楼层字幕、门牌、指示牌）在 `document.fonts` 就绪后统一用 `ctx.font = '16px Unifont'` 绘制，整数坐标，放大时保持像素硬边。
+- Service Worker 缓存版本 **v10**，预缓存字体子集、UI 图集（`assets/ui/atlas.png|json`）、
+  地图瓦片（`assets/tiles/*`）、场景道具（`assets/props/*`）与 5 段天空图（`assets/sky/sky_0..4.png`）；5.3MB 的 otf 后备不预缓存。
+
+## 调试参数（仅用于截图 / 验证，不影响正常游玩）
+
+| 参数 | 作用 |
+| --- | --- |
+| `?play=1` | 跳过 8-bit 主页直接进游戏（走 `HomeUI.onStart()` 公开入口） |
+| `?floor=0\|1\|2` | 开场就在指定楼层（0 = 操场） |
+| `?room=1..6` | 开场直接进某间教室 |
+| `?x=<逻辑像素>` | 指定主角初始 x |
+| `?time=HH:MM` | 指定游戏内时钟（例：`?time=23:00` 看夜景） |
+| `?speed=0\|30\|60\|120` | 覆盖时间流速（0 = 暂停，用于稳定截图） |
+| `?walk=1` | 主角自动向右走 |
+| `?selftest=1` | 跑内置自检（47 项），结果写进 `#selftest-out`，配合 `msedge --headless=new --dump-dom` 可无浏览器交互验收 |
+
 
 ## 构建精灵表
 
@@ -63,9 +135,14 @@ node tools/check_project.js
 index.html          Web / Tauri / PWA 入口（相对路径）
 css/style.css       页面与响应式 UI
 css/home.css        8-bit 主页 / 暂停 / 设置 / 成就皮肤
-js/game.js          游戏运行时（浏览器 API，无 Node 依赖）
+js/game.js          游戏运行时（逻辑帧缓冲、瓦片地图、0F、时间与光照）
 js/home.js          主页生命周期、设置、成就与暂停菜单
 assets/             生产精灵表
+assets/fonts/       内置 Unifont 像素字体（woff2 子集 + otf 后备）
+assets/ui/          像素 UI 图集（9-slice 面板/按钮 + icon_*）
+assets/tiles/       16px 地图像素瓦片图集（atlas.png + atlas.json）
+assets/props/       场景道具精灵图集（atlas.png + atlas.json，固定尺寸、整数倍 blit）
+assets/sky/         5 段固定像素天空（sky_0..4.png，480×160）
 roles/              原始角色参考图
 tools/              零依赖 Node 构建 / 切图 / 验证工具
 tools/ref/          参考素材与中间产物

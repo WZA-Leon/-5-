@@ -1,0 +1,22 @@
+{
+  "sprites": {
+    "door_closed": [48, 0, 48, 72],
+    "door_open": [96, 0, 48, 72],
+    "window_wide": [0, 144, 64, 48],
+    "corridor_end": [64, 144, 64, 48],
+    "stair_up": [96, 80, 48, 64],
+    "stair_down": [144, 80, 48, 64],
+    "hoop": [0, 0, 48, 80],
+    "bars": [128, 144, 48, 48],
+    "equip_door": [144, 0, 48, 72],
+    "planter": [88, 192, 24, 32],
+    "locker": [64, 192, 24, 40],
+    "clock_face": [0, 232, 24, 24],
+    "switch_plate_on": [24, 232, 16, 24],
+    "switch_plate_off": [40, 232, 16, 24],
+    "hydrant": [56, 232, 16, 24],
+    "sign_board": [0, 192, 64, 40],
+    "chalkboard": [0, 80, 96, 64],
+    "lamp": [112, 192, 32, 20]
+  }
+}

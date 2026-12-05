@@ -27,7 +27,10 @@
   const DPR_HIGH = 2.5; // 与 game.js 原来的 devicePixelRatio 上限一致
   const DPR_LOW = 1;
 
-  const DEFAULT_SETTINGS = { v: 1, sound: true, quality: 'high', hint: true };
+  const DEFAULT_SETTINGS = { v: 1, sound: true, quality: 'high', hint: true, speed: 'normal' };
+
+  /** 时间流速：设置里的档位 → game.js 用的倍率（0 = 暂停） */
+  const SPEED_MULT = { slow: 30, normal: 60, fast: 120, pause: 0 };
 
   /* 成就定义：全部对应 game.js 里真实存在的事件
      event 是 game.js 钩子抛出的类型，不一定等于成就 id。 */
@@ -75,6 +78,13 @@
       goal: 1,
     },
     {
+      id: 'first_playground',
+      event: 'playground',
+      title: '初到操场',
+      desc: '第一次从 1F 楼梯间走下 0F 操场',
+      goal: 1,
+    },
+    {
       id: 'combo_3',
       event: 'interact',
       title: '互动三连',
@@ -110,6 +120,10 @@
   const elSetQuality = byId('set-quality');
   const qualityButtons = elSetQuality
     ? Array.prototype.slice.call(elSetQuality.querySelectorAll('[data-quality]'))
+    : [];
+  const elSetSpeed = byId('set-speed');
+  const speedButtons = elSetSpeed
+    ? Array.prototype.slice.call(elSetSpeed.querySelectorAll('[data-speed]'))
     : [];
   const elBtnClear = byId('btn-clear');
   const elBtnSettingsBack = byId('btn-settings-back');
@@ -150,6 +164,7 @@
       sound: DEFAULT_SETTINGS.sound,
       quality: DEFAULT_SETTINGS.quality,
       hint: DEFAULT_SETTINGS.hint,
+      speed: DEFAULT_SETTINGS.speed,
     };
   }
 
@@ -160,6 +175,7 @@
     if (typeof raw.sound === 'boolean') settings.sound = raw.sound;
     if (raw.quality === 'low' || raw.quality === 'high') settings.quality = raw.quality;
     if (typeof raw.hint === 'boolean') settings.hint = raw.hint;
+    if (Object.prototype.hasOwnProperty.call(SPEED_MULT, raw.speed)) settings.speed = raw.speed;
     return settings;
   }
 
@@ -217,6 +233,10 @@
       const on = btn.dataset.quality === settings.quality;
       btn.setAttribute('aria-checked', String(on));
     }
+    for (const btn of speedButtons) {
+      const on = btn.dataset.speed === settings.speed;
+      btn.setAttribute('aria-checked', String(on));
+    }
   }
 
   function setSound(value) {
@@ -244,6 +264,12 @@
     }
   }
 
+  function setSpeed(value) {
+    settings.speed = Object.prototype.hasOwnProperty.call(SPEED_MULT, value) ? value : 'normal';
+    saveSettings();
+    renderSettings();
+  }
+
   /* --------------------------------------------------------------- 成就 --- */
   function createAchvState() {
     return {
@@ -252,6 +278,7 @@
       rooms: [], // 进过的教室编号 1..6
       steps: 0, // 累计脚步（game.js 触地帧）
       floor2: false,
+      playground: false,
       lights: false,
       hydrant: false,
       combo: 0,
@@ -282,6 +309,7 @@
     }
     if (Number.isFinite(raw.steps)) state.steps = Math.max(0, Math.floor(raw.steps));
     state.floor2 = !!raw.floor2;
+    state.playground = !!raw.playground;
     state.lights = !!raw.lights;
     state.hydrant = !!raw.hydrant;
     if (Number.isFinite(raw.combo)) {
@@ -299,6 +327,7 @@
       achv.rooms.length > 0 ||
       achv.steps > 0 ||
       achv.floor2 ||
+      achv.playground ||
       achv.lights ||
       achv.hydrant ||
       achv.combo > 0
@@ -321,6 +350,7 @@
       rooms: achv.rooms.slice(),
       steps: achv.steps,
       floor2: achv.floor2,
+      playground: achv.playground,
       lights: achv.lights,
       hydrant: achv.hydrant,
       combo: achv.combo,
@@ -343,6 +373,8 @@
         return achv.rooms.filter((room) => room >= 1 && room <= 3).length;
       case 'first_floor2':
         return achv.floor2 ? 1 : 0;
+      case 'first_playground':
+        return achv.playground ? 1 : 0;
       case 'walk_1000':
         return Math.min(def.goal, achv.steps);
       case 'lights_on':
@@ -383,6 +415,11 @@
     } else if (event === 'floor') {
       if (Number(info.floor) === 2 && !achv.floor2) {
         achv.floor2 = true;
+        changed = true;
+      }
+    } else if (event === 'playground') {
+      if (!achv.playground) {
+        achv.playground = true;
         changed = true;
       }
     } else if (event === 'step') {
@@ -455,15 +492,29 @@
       const head = document.createElement('div');
       head.className = 'achv-item__head';
 
+      // 状态星：解锁=icon_star_on，未解锁=icon_star_off（图集缺失时是空槽）
+      const statusIcon = document.createElement('span');
+      statusIcon.className =
+        'ui-icon achv-item__icon ' + (row.unlocked ? 'ui-icon--star-on' : 'ui-icon--star-off');
+      statusIcon.setAttribute('aria-hidden', 'true');
+
       const name = document.createElement('span');
       name.className = 'achv-item__name';
       name.textContent = row.title;
 
       const badge = document.createElement('span');
       badge.className = 'achv-item__badge';
-      badge.textContent = row.unlocked ? '已解锁' : row.progress + ' / ' + row.goal;
+      if (row.unlocked) {
+        badge.textContent = '已解锁';
+      } else {
+        // 未解锁徽章：icon_lock + 进度数字
+        const lock = document.createElement('span');
+        lock.className = 'ui-icon ui-icon--lock';
+        lock.setAttribute('aria-hidden', 'true');
+        badge.append(lock, document.createTextNode(row.progress + ' / ' + row.goal));
+      }
 
-      head.append(name, badge);
+      head.append(statusIcon, name, badge);
 
       const desc = document.createElement('p');
       desc.className = 'achv-item__desc';
@@ -536,6 +587,7 @@
     if (name === 'settings') {
       return [elSetSound]
         .concat(qualityButtons)
+        .concat(speedButtons)
         .concat([elSetHint, elBtnClear, elBtnSettingsBack])
         .filter(Boolean);
     }
@@ -835,6 +887,9 @@
     for (const btn of qualityButtons) {
       btn.addEventListener('click', () => setQuality(btn.dataset.quality));
     }
+    for (const btn of speedButtons) {
+      btn.addEventListener('click', () => setSpeed(btn.dataset.speed));
+    }
 
     if (elBtnClear) {
       elBtnClear.addEventListener('click', () => {
@@ -870,6 +925,92 @@
     });
   }
 
+  /* ----------------------------------------------------------- UI 图集 ---
+     把 assets/ui/atlas.png 按 atlas.json 的 rect 裁成小图，注入 CSS 变量：
+       · --slice-<name>：9-slice 小图，供 css/style.css / css/home.css 的
+         border-image-source 使用（border-image 不能直接选 atlas 里的子矩形，
+         所以运行时裁成 data URL；中心区纯色，拉伸不会糊）；
+       · --icon-<name>：固定图标，供 .ui-icon--* 使用。
+     图集缺失 / fetch 失败时静默退回纯 CSS 硬边，不影响任何功能。 */
+  function installUIKit() {
+    const root = document.documentElement;
+    if (!root || typeof fetch !== 'function') return;
+
+    const imagePromise = new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.addEventListener('load', () => resolve(img));
+      img.addEventListener('error', () => resolve(null));
+      img.src = 'assets/ui/atlas.png';
+    });
+
+    const jsonPromise = fetch('assets/ui/atlas.json')
+      .then((res) => (res && res.ok ? res.json() : null))
+      .catch(() => null);
+
+    Promise.all([imagePromise, jsonPromise])
+      .then(([img, data]) => {
+        if (!img || !data) return;
+        const canvas = document.createElement('canvas');
+        const c2 = canvas.getContext('2d');
+        if (!c2) return;
+
+        const crop = (rect) => {
+          if (!Array.isArray(rect) || rect.length < 4) return 'none';
+          const w = Number(rect[2]);
+          const h = Number(rect[3]);
+          if (!(w > 0 && h > 0)) return 'none';
+          canvas.width = w;
+          canvas.height = h;
+          c2.imageSmoothingEnabled = false;
+          c2.clearRect(0, 0, w, h);
+          c2.drawImage(img, rect[0], rect[1], w, h, 0, 0, w, h);
+          return 'url("' + canvas.toDataURL('image/png') + '")';
+        };
+
+        const slices = data.slices || {};
+        for (const name of Object.keys(slices)) {
+          const slice = slices[name];
+          if (!slice || !slice.rect) continue;
+          const key = name.replace(/_/g, '-');
+          root.style.setProperty('--slice-' + key, crop(slice.rect));
+          // 9-slice 的中心区单独裁一份：进度条 fill 用它横向拉伸（16px 高的
+          // bar_fill 直接塞进 8px 高会露出上下边框，中心区才是纯色）
+          const b = slice.border;
+          if (Array.isArray(b) && b.length === 4) {
+            const innerW = slice.rect[2] - Number(b[3]) - Number(b[1]);
+            const innerH = slice.rect[3] - Number(b[0]) - Number(b[2]);
+            if (innerW > 0 && innerH > 0) {
+              root.style.setProperty(
+                '--slice-' + key + '-center',
+                crop([slice.rect[0] + Number(b[3]), slice.rect[1] + Number(b[0]), innerW, innerH])
+              );
+            }
+          }
+        }
+
+        const tiles = data.tiles || {};
+        for (const name of Object.keys(tiles)) {
+          // tiles 的键名形如 icon_play / switch_on / logo_mark，
+          // 直接映射成 --icon-play / --switch-on / --logo-mark
+          root.style.setProperty('--' + name.replace(/_/g, '-'), crop(tiles[name]));
+        }
+
+        // 图集就绪：开关/分段控件收起文字改用图标；同时探测 v2 追加资产，
+        // 缺任何一个就不加 ui-atlas-v2，对应元素继续走纯 CSS / SVG 兜底。
+        root.classList.add('ui-atlas-ready');
+        const needTiles = ['icon_install', 'icon_pad_left', 'icon_pad_right', 'icon_action_key', 'icon_pause'];
+        const needSlices = ['scrollbar_track', 'scrollbar_thumb'];
+        const hasV2 =
+          needTiles.every((name) => !!tiles[name]) &&
+          needSlices.every((name) => !!(data.slices && data.slices[name]));
+        if (hasV2) root.classList.add('ui-atlas-v2');
+      })
+      .catch(() => {
+        /* 图集不可用：CSS 的纯硬边占位继续生效 */
+      });
+  }
+
   /* --------------------------------------------------------------- 启动 --- */
   function init() {
     applySettings();
@@ -897,6 +1038,12 @@
     maxDpr: function () {
       return settings.quality === 'low' ? DPR_LOW : DPR_HIGH;
     },
+    /** game.js 每帧读取：慢 30× / 标准 60× / 快 120× / 暂停 0 */
+    timeSpeed: function () {
+      return Object.prototype.hasOwnProperty.call(SPEED_MULT, settings.speed)
+        ? SPEED_MULT[settings.speed]
+        : SPEED_MULT.normal;
+    },
     onStart: startGame,
     openPause: function () {
       openPause(true);
@@ -912,6 +1059,7 @@
     storageKey: ACHV_KEY,
   };
 
+  installUIKit();
   bindEvents();
   init();
 })();

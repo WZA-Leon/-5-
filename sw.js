@@ -12,7 +12,7 @@
    版本号变更会清掉旧缓存（见 activate）。
    ========================================================================== */
 
-const VERSION = 'v7';
+const VERSION = 'v10';
 const SHELL_CACHE = `corridor-shell-${VERSION}`;
 const ASSET_CACHE = `corridor-assets-${VERSION}`;
 
@@ -25,6 +25,10 @@ const SHELL_FILES = [
   './js/game.js',
   './js/home.js',
   './manifest.webmanifest',
+  // 像素 UI 资产：内置 Unifont 子集 + 9-slice/图标图集（otf 后备 5.3MB 不预缓存）
+  './assets/fonts/unifont-subset.woff2',
+  './assets/ui/atlas.png',
+  './assets/ui/atlas.json',
   './icons/favicon-32.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -39,6 +43,18 @@ const OPTIONAL_FILES = [
   './assets/hero4.webp',
   './assets/hero4.png',
   './assets/hero_preview.png',
+  // 地图像素瓦片（atlas.png + atlas.json 一一对应，缺一个就整体降级为占位色块）
+  './assets/tiles/atlas.png',
+  './assets/tiles/atlas.json',
+  // 场景道具精灵图集（门/窗/楼梯/篮球架/单杠/器材室/盆栽/柜/钟/开关/消防栓/牌/黑板）
+  './assets/props/atlas.png',
+  './assets/props/atlas.json',
+  // 5 段固定像素天空（上午/午后/黄昏/日落/夜）
+  './assets/sky/sky_0.png',
+  './assets/sky/sky_1.png',
+  './assets/sky/sky_2.png',
+  './assets/sky/sky_3.png',
+  './assets/sky/sky_4.png',
 ];
 
 const OFFLINE_URL = new URL('./index.html', self.location).href;
